@@ -5,32 +5,33 @@
 @inject IPostService Posts
 @inject IUserContextService Users
 @inject IPersonService People
+@inject IStringLocalizer T
 
-<PageTitle>Home</PageTitle>
+<PageTitle>@T[KinnectStrings.Home.Title]</PageTitle>
 <div class="kinnect-container">
-<PageHeader Title="Home" />
+<PageHeader Title="@T[KinnectStrings.Home.Title]" />
 
 @if (needsOnboarding)
 {
-    <p>Your account is not linked to a person yet.</p>
-    <a class="nf-button nf-button-primary" href="onboarding">Get started</a>
+    <p>@T[KinnectStrings.Home.NotLinked]</p>
+    <a class="nf-button nf-button-primary" href="onboarding">@T[KinnectStrings.Home.GetStarted]</a>
 }
 else if (items is null)
 {
-    <p>Loading the feed…</p>
+    <p>@T[KinnectStrings.Home.LoadingFeed]</p>
 }
 else
 {
     @if (myPersonId is not null)
     {
         <div class="kinnect-card kinnect-stack">
-            <textarea class="nf-textarea" rows="3" @bind="postText" placeholder="Share something with the family"></textarea>
-            <button class="nf-button nf-button-primary" type="button" @onclick="AddPostAsync" disabled="@posting">Post</button>
+            <textarea class="nf-textarea" rows="3" @bind="postText" placeholder="@T[KinnectStrings.Home.SharePlaceholder]"></textarea>
+            <button class="nf-button nf-button-primary" type="button" @onclick="AddPostAsync" disabled="@posting">@T[KinnectStrings.Common.Post]</button>
         </div>
     }
     @if (items.Count == 0)
     {
-        <EmptyState Title="Nothing here yet" Description="Posts, photos, and videos from the family will show up here." />
+        <EmptyState Title="@T[KinnectStrings.Home.EmptyTitle]" Description="@T[KinnectStrings.Home.EmptyDescription]" />
     }
     <div class="kinnect-feed">
         @foreach (var item in items)
@@ -88,7 +89,7 @@ else
         <div class="kinnect-card" @onclick:stopPropagation="true">
             <div class="kinnect-split">
                 <h2>@selectedVideo.Title</h2>
-                <button type="button" class="nf-icon-button" title="Close" @onclick="() => selectedVideo = null"><Icon Name="x" /></button>
+                <button type="button" class="nf-icon-button" title="@T[KinnectStrings.Common.Close]" @onclick="() => selectedVideo = null"><Icon Name="x" /></button>
             </div>
             <video controls autoplay src="@Url(selectedVideo.FilePath)"></video>
         </div>

@@ -5,8 +5,9 @@
 
 @inject NavigationManager Nav
 @inject IPersonService People
+@inject IStringLocalizer T
 
-<PageTitle>Messages</PageTitle>
+<PageTitle>@T[KinnectStrings.Messages.Title]</PageTitle>
 
 <div class="kinnect-fill">
     <Chat Theme="netforge"

@@ -1,5 +1,7 @@
 @page "/access-denied"
 @attribute [AllowAnonymous]
 
-<PageTitle>Access denied</PageTitle>
+@inject IStringLocalizer T
+
+<PageTitle>@T[KinnectStrings.AccessDenied.Title]</PageTitle>
 <Heroicsoft.NetForge.Components.AccessDenied />

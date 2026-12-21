@@ -164,12 +164,12 @@ public partial class GedcomService
         {
             case GedcomMediaLookupStatus.Remote:
                 context.Summary.MediaSkipped++;
-                context.Warn($"Skipped \"{request.Reference}\": links to web pages and e-mail addresses are not imported.");
+                context.Warn(KinnectText.Format(KinnectServicesStrings.Gedcom.SkippedWebLink, request.Reference));
                 return null;
 
             case GedcomMediaLookupStatus.NoFileName:
                 context.Summary.MediaMissing++;
-                context.Warn($"Skipped \"{request.Reference}\": it names a folder, not a file.");
+                context.Warn(KinnectText.Format(KinnectServicesStrings.Gedcom.SkippedFolder, request.Reference));
                 return null;
 
             case GedcomMediaLookupStatus.Missing:
@@ -180,7 +180,7 @@ public partial class GedcomService
                 }
                 else
                 {
-                    context.Warn($"\"{request.Reference}\" was not found in the zip file.");
+                    context.Warn(KinnectText.Format(KinnectServicesStrings.Gedcom.MediaNotInZip, request.Reference));
                 }
 
                 return null;
@@ -195,7 +195,7 @@ public partial class GedcomService
         if (context.Archive!.GetLength(entryName) > MaxMediaBytes)
         {
             context.Summary.MediaSkipped++;
-            context.Warn($"Skipped \"{request.Reference}\": the file is larger than {MaxMediaBytes / (1024 * 1024)} MB.");
+            context.Warn(KinnectText.Format(KinnectServicesStrings.Gedcom.MediaTooLarge, request.Reference, MaxMediaBytes / (1024 * 1024)));
             return null;
         }
 
@@ -220,7 +220,7 @@ public partial class GedcomService
         {
             logger.LogWarning(ex, "Could not import GEDCOM media {Reference}", request.Reference);
             context.Summary.MediaSkipped++;
-            context.Warn($"Skipped \"{request.Reference}\": the file could not be read.");
+            context.Warn(KinnectText.Format(KinnectServicesStrings.Gedcom.MediaUnreadable, request.Reference));
             return null;
         }
     }
@@ -482,14 +482,12 @@ public partial class GedcomService
         {
             if (MissingWithoutArchive > 0)
             {
-                Summary.Warnings.Add(
-                    $"The GEDCOM refers to {MissingWithoutArchive} media file(s), but only the .ged was uploaded. " +
-                    "To import them, upload a .zip or .gdz containing the GEDCOM file and its media folders.");
+                Summary.Warnings.Add(KinnectText.Format(KinnectServicesStrings.Gedcom.MediaNeedsZip, MissingWithoutArchive));
             }
 
             if (hiddenWarnings > 0)
             {
-                Summary.Warnings.Add($"{hiddenWarnings} more media warning(s) not shown.");
+                Summary.Warnings.Add(KinnectText.Format(KinnectServicesStrings.Gedcom.MoreMediaWarnings, hiddenWarnings));
             }
         }
     }

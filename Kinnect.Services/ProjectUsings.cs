@@ -1,6 +1,8 @@
 global using Ardalis.Result;
 global using Extenso.Data.Entity;
 global using Kinnect.Data.Entities;
+global using Kinnect.Localization;
+global using Kinnect.Services.Localization;
 global using Kinnect.Enums;
 global using Kinnect.Models;
 global using Kinnect.Models.Dto;

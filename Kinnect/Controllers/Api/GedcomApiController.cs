@@ -26,17 +26,17 @@ public class GedcomApiController(
 
         if (!users.IsAdmin())
         {
-            return Fail("Only an administrator can import a GEDCOM.");
+            return Fail(KinnectText.Text(KinnectStrings.Api.AdminOnlyImport));
         }
 
         if (await database.People.AnyAsync())
         {
-            return Fail("GEDCOM import is only available once during first-time setup.");
+            return Fail(KinnectText.Text(KinnectStrings.Api.ImportOnce));
         }
 
         if (file is null || file.Length == 0)
         {
-            return Fail("Please select a GEDCOM file to import.");
+            return Fail(KinnectText.Text(KinnectStrings.Api.SelectGedcomFile));
         }
 
         await using var stream = file.OpenReadStream();

@@ -12,6 +12,9 @@
     [Inject]
     public IJSRuntime Js { get; set; } = default!;
 
+    [Inject]
+    public IStringLocalizer T { get; set; } = default!;
+
     private DotNetObjectReference<KinnectMap>? self;
 
     private readonly LoadParameters parameters = new()
@@ -102,11 +105,11 @@
         await pinsModule.InvokeVoidAsync("usePins", root, pins, route, pick);
     }
 
-    private static string PopupContent(MapPinDto pin)
+    private string PopupContent(MapPinDto pin)
     {
         if (pin.Kind == MapPinKind.Event)
         {
-            var lines = new List<string> { WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(pin.Detail) ? "Date unknown" : pin.Detail) };
+            var lines = new List<string> { WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(pin.Detail) ? T[KinnectStrings.Common.DateUnknown] : pin.Detail) };
             if (!string.IsNullOrWhiteSpace(pin.Place))
             {
                 lines.Add(WebUtility.HtmlEncode(pin.Place));
@@ -132,6 +135,6 @@
         string portrait = string.IsNullOrWhiteSpace(pin.ProfileImagePath)
             ? string.Empty
             : $"<img src=\"/uploads/{pin.ProfileImagePath.TrimStart('/')}\" alt=\"\" style=\"width:60px;height:60px;border-radius:50%;object-fit:cover\" /><br/>";
-        return $"{portrait}<a href=\"/people/{pin.PersonId}\">View Profile</a>";
+        return $"{portrait}<a href=\"/people/{pin.PersonId}\">{WebUtility.HtmlEncode(T[KinnectStrings.Tree.ViewProfile])}</a>";
     }
 }

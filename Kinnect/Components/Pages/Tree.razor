@@ -13,26 +13,27 @@
 @inject ISettingsService Settings
 @inject IJSRuntime JS
 @inject ILogger<Tree> Logger
+@inject IStringLocalizer T
 
-<PageTitle>Family tree</PageTitle>
+<PageTitle>@T[KinnectStrings.Tree.Title]</PageTitle>
 <div class="kinnect-tree-page">
-<PageHeader Title="Family tree">
+<PageHeader Title="@T[KinnectStrings.Tree.Title]">
     <Actions>
-        <button type="button" class="nf-button" aria-expanded="@showPeople" @onclick="() => showPeople = !showPeople">People</button>
+        <button type="button" class="nf-button" aria-expanded="@showPeople" @onclick="() => showPeople = !showPeople">@T[KinnectStrings.Tree.People]</button>
         @if (Users.IsAdmin())
         {
-            <button type="button" class="nf-button" @onclick="() => showExport = true">Export GEDCOM</button>
+            <button type="button" class="nf-button" @onclick="() => showExport = true">@T[KinnectStrings.Tree.ExportGedcom]</button>
         }
         @if (meId is not null)
         {
-            <button type="button" class="nf-button" @onclick="FindMeAsync">Find me</button>
+            <button type="button" class="nf-button" @onclick="FindMeAsync">@T[KinnectStrings.Tree.FindMe]</button>
         }
     </Actions>
 </PageHeader>
 
 @if (people is null || !viewLoaded)
 {
-    <p>Loading the family…</p>
+    <p>@T[KinnectStrings.Tree.Loading]</p>
 }
 else
 {
@@ -58,8 +59,8 @@ else
                     Height="calc(100vh - 12rem)"
                     Changed="OnChanged"
                     OnOpenPerson="OnOpen"
-                    OpenPersonText="View Profile" />
-        <Drawer Inline Side="DrawerSide.Start" Persistent Open="showPeople" Title="People" OnClose="() => showPeople = false">
+                    OpenPersonText="@T[KinnectStrings.Tree.ViewProfile]" />
+        <Drawer Inline Side="DrawerSide.Start" Persistent Open="showPeople" Title="@T[KinnectStrings.Tree.People]" OnClose="() => showPeople = false">
             <div class="kinnect-list">
                 @foreach (var person in people.Where(person => !person.IsPlaceholder).OrderBy(person => person.FormatName(capitalizeFamilyNames), StringComparer.OrdinalIgnoreCase))
                 {
@@ -67,8 +68,8 @@ else
                         <span class="kinnect-person-label">
                             @if (IsUnlinked(person))
                             {
-                                <svg class="nf-icon kinnect-unlinked" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Not linked to anyone">
-                                    <title>Not linked to anyone</title>
+                                <svg class="nf-icon kinnect-unlinked" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="@T[KinnectStrings.Tree.NotLinked]">
+                                    <title>@T[KinnectStrings.Tree.NotLinked]</title>
                                     <path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2" />
                                     <path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2" />
                                     <path d="M4.5 4.5 19.5 19.5" />

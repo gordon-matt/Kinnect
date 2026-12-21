@@ -19,6 +19,7 @@
 		<PackageReference Include="Hangfire.Core" />
 		<PackageReference Include="Heroicsoft.NetForge.Drawing" />
 		<PackageReference Include="Heroicsoft.NetForge.Video" />
+		<PackageReference Include="Localize.Core" />
 		<PackageReference Include="Keycloak.NETCore.Client" />
 		<PackageReference Include="MetadataExtractor" />
 		<PackageReference Include="MyWebTree.Core" />

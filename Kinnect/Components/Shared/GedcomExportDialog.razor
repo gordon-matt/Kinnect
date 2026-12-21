@@ -2,18 +2,19 @@
 @inject IGedcomService Gedcom
 @inject GedcomExportStore Exports
 @inject ToastService Toasts
+@inject IStringLocalizer T
 
 <div class="kinnect-lightbox" @onclick="Close">
     <div class="kinnect-card kinnect-stack" style="width: min(32rem, 100%)" @onclick:stopPropagation="true">
         <div class="kinnect-split">
-            <h2>Export GEDCOM</h2>
-            <button type="button" class="nf-icon-button" title="Close" @onclick="Close"><Icon Name="x" /></button>
+            <h2>@T[KinnectStrings.Export.Title]</h2>
+            <button type="button" class="nf-icon-button" title="@T[KinnectStrings.Common.Close]" @onclick="Close"><Icon Name="x" /></button>
         </div>
         @if (downloadUrl is null)
         {
-            <p class="kinnect-muted">Checked parts are brought up to date from Kinnect. Everything else in an imported file stays, including tags Kinnect does not use.</p>
+            <p class="kinnect-muted">@T[KinnectStrings.Export.Hint]</p>
             <label>
-                Format
+                @T[KinnectStrings.Export.Format]
                 <select class="nf-select" @bind="options.Version" disabled="@running">
                     <option value="5.5">GEDCOM 5.5</option>
                     <option value="5.5.1">GEDCOM 5.5.1</option>
@@ -25,26 +26,26 @@
             </label>
             @if (options.IsGedcomX)
             {
-                <p class="kinnect-muted">GEDCOM X is a conversion of the tree. Tags Kinnect does not use are not copied into it.</p>
+                <p class="kinnect-muted">@T[KinnectStrings.Export.GedcomXHint]</p>
             }
             <div class="kinnect-checks">
-                <label class="nf-check"><input type="checkbox" @bind="options.Names" disabled="@running" /> Names and sex</label>
-                <label class="nf-check"><input type="checkbox" @bind="options.Notes" disabled="@running" /> Notes</label>
-                <label class="nf-check"><input type="checkbox" @bind="options.Events" disabled="@running" /> Events</label>
-                <label class="nf-check"><input type="checkbox" @bind="options.Contacts" disabled="@running" /> Contacts</label>
-                <label class="nf-check"><input type="checkbox" @bind="options.Families" disabled="@running" /> Families</label>
-                <label class="nf-check" title="Parents that only administrators, or only the child, can see. Left out unless you tick this."><input type="checkbox" @bind="options.IncludeHiddenParentSets" disabled="@(running || !options.Families)" /> Include private parent links</label>
-                <label class="nf-check"><input type="checkbox" @bind="options.Photos" disabled="@running" /> Photos</label>
-                <label class="nf-check"><input type="checkbox" @bind="options.Videos" disabled="@running" /> Videos</label>
-                <label class="nf-check"><input type="checkbox" @bind="options.Documents" disabled="@running" /> Documents</label>
+                <label class="nf-check"><input type="checkbox" @bind="options.Names" disabled="@running" /> @T[KinnectStrings.Export.NamesAndSex]</label>
+                <label class="nf-check"><input type="checkbox" @bind="options.Notes" disabled="@running" /> @T[KinnectStrings.Common.Notes]</label>
+                <label class="nf-check"><input type="checkbox" @bind="options.Events" disabled="@running" /> @T[KinnectStrings.Common.Events]</label>
+                <label class="nf-check"><input type="checkbox" @bind="options.Contacts" disabled="@running" /> @T[KinnectStrings.Common.Contacts]</label>
+                <label class="nf-check"><input type="checkbox" @bind="options.Families" disabled="@running" /> @T[KinnectStrings.Export.Families]</label>
+                <label class="nf-check" title="@T[KinnectStrings.Export.IncludePrivateHint]"><input type="checkbox" @bind="options.IncludeHiddenParentSets" disabled="@(running || !options.Families)" /> @T[KinnectStrings.Export.IncludePrivate]</label>
+                <label class="nf-check"><input type="checkbox" @bind="options.Photos" disabled="@running" /> @T[KinnectStrings.Common.Photos]</label>
+                <label class="nf-check"><input type="checkbox" @bind="options.Videos" disabled="@running" /> @T[KinnectStrings.Common.Videos]</label>
+                <label class="nf-check"><input type="checkbox" @bind="options.Documents" disabled="@running" /> @T[KinnectStrings.Common.Documents]</label>
             </div>
             @if (options.IncludesMedia && options.IsGedcomX)
             {
-                <p class="kinnect-muted">Photos, videos and documents are packed with the GEDCOM X document into a zip file.</p>
+                <p class="kinnect-muted">@T[KinnectStrings.Export.GedcomXMedia]</p>
             }
             else if (options.IncludesMedia)
             {
-                <p class="kinnect-muted">Photos, videos and documents are packed with the GEDCOM into a GEDZIP file (.gdz). That is a normal zip archive. To open it yourself, rename the extension to .zip and extract it with any zip tool.</p>
+                <p class="kinnect-muted">@T[KinnectStrings.Export.GedzipMedia]</p>
             }
             @if (running)
             {
@@ -54,14 +55,14 @@
                 <p class="kinnect-muted">@label</p>
             }
             <div class="kinnect-row">
-                <button type="button" class="nf-button nf-button-primary" disabled="@running" @onclick="ExportAsync">Export</button>
-                <button type="button" class="nf-button" @onclick="Close">@(running ? "Cancel" : "Close")</button>
+                <button type="button" class="nf-button nf-button-primary" disabled="@running" @onclick="ExportAsync">@T[KinnectStrings.Export.Start]</button>
+                <button type="button" class="nf-button" @onclick="Close">@(running ? T[KinnectStrings.Common.Cancel] : T[KinnectStrings.Common.Close])</button>
             </div>
         }
         else
         {
-            <p>The file is ready.</p>
-            <a class="nf-button nf-button-primary" href="@downloadUrl" download="@downloadName" data-enhance-nav="false">Download</a>
+            <p>@T[KinnectStrings.Export.Ready]</p>
+            <a class="nf-button nf-button-primary" href="@downloadUrl" download="@downloadName" data-enhance-nav="false">@T[KinnectStrings.Export.Download]</a>
         }
     </div>
 </div>
@@ -75,10 +76,11 @@
     protected override async Task OnInitializedAsync()
     {
         options.Version = await Gedcom.ImportedVersionAsync() ?? options.Version;
+        label = T[KinnectStrings.Export.Preparing];
     }
     private bool running;
     private int percent;
-    private string label = "Preparing the export…";
+    private string label = string.Empty;
     private string? downloadUrl;
     private string? downloadName;
     private CancellationTokenSource? cancellation;
@@ -87,12 +89,12 @@
     {
         running = true;
         percent = 0;
-        label = "Preparing the export…";
+        label = T[KinnectStrings.Export.Preparing];
         cancellation = new CancellationTokenSource();
         var progress = new Progress<GedcomExportProgress>(update =>
         {
             percent = update.Total <= 0 ? 0 : (int)Math.Round(100d * update.Completed / update.Total);
-            label = string.IsNullOrWhiteSpace(update.Label) ? "Writing the file…" : update.Label;
+            label = string.IsNullOrWhiteSpace(update.Label) ? T[KinnectStrings.Export.Writing] : update.Label;
             _ = InvokeAsync(StateHasChanged);
         });
 
@@ -111,7 +113,7 @@
         }
         catch (Exception)
         {
-            Toasts.Error("The GEDCOM export failed.");
+            Toasts.Error(T[KinnectStrings.Export.Failed]);
         }
         finally
         {

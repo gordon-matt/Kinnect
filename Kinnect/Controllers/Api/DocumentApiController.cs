@@ -48,12 +48,12 @@ public class DocumentApiController(
 
         if (!opts.AllowedExtensionSet.Contains(ext))
         {
-            return BadRequest($"File type '{ext}' is not allowed. Allowed types: {opts.AllowedExtensions}");
+            return BadRequest(KinnectText.Format(KinnectStrings.Api.FileTypeNotAllowed, ext, opts.AllowedExtensions));
         }
 
         if (file.Length > opts.MaxFileSizeBytes)
         {
-            return BadRequest($"File size exceeds the maximum allowed size of {opts.MaxFileSizeBytes / 1_048_576.0:F1} MB.");
+            return BadRequest(KinnectText.Format(KinnectStrings.Api.FileTooLarge, $"{opts.MaxFileSizeBytes / 1_048_576.0:F1}"));
         }
 
         var personResult = await personService.GetByUserIdAsync(userId);

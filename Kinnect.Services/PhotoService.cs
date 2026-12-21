@@ -44,7 +44,7 @@ public class PhotoService(
         }
 
         var created = await GetByIdAsync(photo.Id);
-        return created.IsSuccess ? Result.Success(created.Value) : Result.Error("Failed to load created photo.");
+        return created.IsSuccess ? Result.Success(created.Value) : Result.Error(KinnectText.Text(KinnectServicesStrings.Photo.LoadFailed));
     }
 
     public async Task<Result> DeleteAsync(int id, string currentUserId, bool isAdmin)
@@ -57,7 +57,7 @@ public class PhotoService(
 
         if (photo is null)
         {
-            return Result.NotFound("Photo not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Photo.NotFound));
         }
 
         if (!CanEditPhoto(photo.UploadedBy, currentUserId, isAdmin))
@@ -82,7 +82,7 @@ public class PhotoService(
 
         if (photo is null)
         {
-            return Result.NotFound("Photo not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Photo.NotFound));
         }
 
         var dto = photo.ToDto();
@@ -144,7 +144,7 @@ public class PhotoService(
 
         if (photo is null)
         {
-            return Result.NotFound("Photo not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Photo.NotFound));
         }
 
         if (!CanEditPhoto(photo.UploadedBy, currentUserId, isAdmin))
@@ -167,7 +167,7 @@ public class PhotoService(
 
         if (photo is null)
         {
-            return Result.NotFound("Photo not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Photo.NotFound));
         }
 
         if (!CanEditPhoto(photo.UploadedBy, currentUserId, isAdmin))
@@ -194,7 +194,7 @@ public class PhotoService(
 
         if (photo is null)
         {
-            return Result.NotFound("Photo not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Photo.NotFound));
         }
 
         if (!CanEditPhoto(photo.UploadedBy, currentUserId, isAdmin))
@@ -220,7 +220,7 @@ public class PhotoService(
 
         if (photo is null)
         {
-            return Result.NotFound("Photo not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Photo.NotFound));
         }
 
         if (!CanEditPhoto(photo.UploadedBy, currentUserId, isAdmin))
@@ -247,7 +247,7 @@ public class PhotoService(
                 Math.Abs(request.Longitude.Value - photo.Longitude!.Value) > 1e-7;
             if (gpsRequestedToChange)
             {
-                return Result.Forbidden("This photo has GPS coordinates from EXIF and location edits are not allowed.");
+                return Result.Forbidden(KinnectText.Text(KinnectServicesStrings.Photo.ExifLocationLocked));
             }
         }
 
@@ -303,7 +303,7 @@ public class PhotoService(
         var photo = await photoRepository.FindOneAsync(id);
         if (photo is null)
         {
-            return Result.NotFound("Photo not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Photo.NotFound));
         }
 
         await SyncTagsAsync(id, tags);

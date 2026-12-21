@@ -9,6 +9,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Hangfire.PostgreSql" />
+		<PackageReference Include="Localize.Core" />
 	</ItemGroup>
 
 </Project>

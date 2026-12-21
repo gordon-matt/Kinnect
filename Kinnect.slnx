@@ -1,4 +1,16 @@
 <Solution>
+  <Folder Name="/_Solution Items/">
+    <File Path=".cursorignore" />
+    <File Path=".dockerignore" />
+    <File Path=".editorconfig" />
+    <File Path=".env.example" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="GEDCOM_SUPPORT.md" />
+    <File Path="LICENSE.txt" />
+    <File Path="README.md" />
+  </Folder>
   <Project Path="docker-compose.dcproj">
     <Build />
   </Project>

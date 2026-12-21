@@ -3,25 +3,26 @@
 
 @inject IPersonService People
 @inject IPersonEventService Events
+@inject IStringLocalizer T
 
-<PageTitle>Event map</PageTitle>
+<PageTitle>@T[KinnectStrings.Map.EventTitle]</PageTitle>
 <div class="kinnect-map-page">
-    <PageHeader Title="@title" Description="Dated events are connected from oldest to newest." />
+    <PageHeader Title="@title" Description="@T[KinnectStrings.Map.EventDescription]" />
 
     @if (events is null)
     {
-        <p>Loading…</p>
+        <p>@T[KinnectStrings.Common.Loading]</p>
     }
     else if (!events.Any(HasPlace))
     {
-        <EmptyState Title="No event places" Description="Events with a location will appear on this map." />
+        <EmptyState Title="@T[KinnectStrings.Map.NoEventPlaces]" Description="@T[KinnectStrings.Map.EventsNeedLocation]" />
     }
     else
     {
         <div class="kinnect-map-stage">
             <KinnectMap Pins="VisiblePins" Route="Route" />
             <aside class="kinnect-event-filter">
-                <p class="kinnect-muted">Events</p>
+                <p class="kinnect-muted">@T[KinnectStrings.Common.Events]</p>
                 @foreach (var type in EventTypes)
                 {
                     <label class="nf-check">
@@ -31,7 +32,7 @@
                 }
                 @if (MissingCount > 0)
                 {
-                    <p class="kinnect-muted">@MissingCount without a location</p>
+                    <p class="kinnect-muted">@T[KinnectStrings.Map.WithoutLocation, MissingCount]</p>
                 }
             </aside>
         </div>
@@ -42,7 +43,7 @@
     [Parameter]
     public int PersonId { get; set; }
 
-    private string title = "Event map";
+    private string title = string.Empty;
     private List<PersonEventDto>? events;
     private readonly HashSet<string> hidden = new(StringComparer.OrdinalIgnoreCase);
 
@@ -92,7 +93,7 @@
             PersonId = PersonId,
             Kind = MapPinKind.Event,
             FullName = name,
-            Detail = item.DateDisplay ?? "Date unknown",
+            Detail = item.DateDisplay ?? T[KinnectStrings.Common.DateUnknown],
             Place = place,
             Description = string.IsNullOrWhiteSpace(item.Description) ? null : item.Description.Trim(),
             Latitude = item.Latitude!.Value,
@@ -113,10 +114,11 @@
 
     protected override async Task OnInitializedAsync()
     {
+        title = T[KinnectStrings.Map.EventTitle];
         var person = await People.GetByIdAsync(PersonId);
         if (person.IsSuccess)
         {
-            title = PersonDisplay.Name(person.Value) + " — events";
+            title = T[KinnectStrings.Map.EventsSuffix, PersonDisplay.Name(person.Value)];
         }
 
         var result = await Events.GetByPersonAsync(PersonId);

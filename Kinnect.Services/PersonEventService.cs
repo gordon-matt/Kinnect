@@ -11,13 +11,13 @@ public class PersonEventService(
         var source = await eventRepository.FindOneAsync(sourceEventId);
         if (source is null)
         {
-            return Result.NotFound("Event not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Event.NotFound));
         }
 
         if (await HasSingleInstanceConflictAsync(targetPersonId, source.EventType))
         {
             return Result.Invalid(new ValidationError(
-                $"{PersonEventType.GetLabel(source.EventType)} can only be added once."));
+                KinnectText.Format(KinnectServicesStrings.Event.CanOnlyBeAddedOnce, PersonEventType.GetLabel(source.EventType))));
         }
 
         var copy = await eventRepository.InsertAsync(new PersonEvent
@@ -47,25 +47,25 @@ public class PersonEventService(
     {
         if (targetPersonIds.Count == 0)
         {
-            return Result.Invalid(new ValidationError("Choose at least one relative."));
+            return Result.Invalid(new ValidationError(KinnectText.Text(KinnectServicesStrings.Event.ChooseRelative)));
         }
 
         var source = await eventRepository.FindOneAsync(sourceEventId);
         if (source is null)
         {
-            return Result.NotFound("Event not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Event.NotFound));
         }
 
         if (!PersonEventType.CanCopyToRelatives(source.EventType))
         {
             return Result.Invalid(new ValidationError(
-                $"{PersonEventType.GetLabel(source.EventType)} belongs to one person and cannot be copied."));
+                KinnectText.Format(KinnectServicesStrings.Event.CannotCopy, PersonEventType.GetLabel(source.EventType))));
         }
 
         var relatives = await GetCloseRelativesAsync(source.PersonId);
         if (!relatives.IsSuccess)
         {
-            return Result<int>.NotFound(relatives.Errors.FirstOrDefault() ?? "Person not found.");
+            return Result<int>.NotFound(relatives.Errors.FirstOrDefault() ?? KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         var allowed = relatives.Value.Select(relative => relative.PersonId).ToHashSet();
@@ -122,7 +122,7 @@ public class PersonEventService(
             ? Result.Success(copied)
             : denied > 0
             ? (Result<int>)Result.Forbidden()
-            : duplicates > 0 ? Result.Success(0) : (Result<int>)Result.Invalid(new ValidationError("Choose a spouse, parent, sibling, or child."));
+            : duplicates > 0 ? Result.Success(0) : (Result<int>)Result.Invalid(new ValidationError(KinnectText.Text(KinnectServicesStrings.Event.ChooseRelation)));
     }
 
     /// <summary>
@@ -137,7 +137,7 @@ public class PersonEventService(
         var person = await personRepository.FindOneAsync(personId);
         if (person is null)
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         var spouseLinks = await spouseRepository.FindAsync(new SearchOptions<PersonSpouse>
@@ -153,12 +153,12 @@ public class PersonEventService(
         var labels = new Dictionary<int, string>();
         foreach (int spouseId in spouseIds)
         {
-            labels[spouseId] = "Spouse";
+            labels[spouseId] = KinnectCoreStrings.Relationship.Spouse;
         }
 
         foreach (int parentId in graph.ParentsOf(personId, lineage))
         {
-            labels.TryAdd(parentId, graph.ParentLabel(personId, parentId, lineage) ?? "Parent");
+            labels.TryAdd(parentId, graph.ParentLabelKey(personId, parentId, lineage) ?? KinnectCoreStrings.Relationship.Parent);
         }
 
         foreach (int childId in graph.ChildrenOf(personId, lineage))
@@ -166,15 +166,15 @@ public class PersonEventService(
             var type = graph.Followed(childId, lineage).First(set => set.Members.Any(member => member.PersonId == personId)).Type;
             labels.TryAdd(childId, type switch
             {
-                ParentageType.Adopted => "Adopted child",
-                ParentageType.Foster => "Foster child",
-                _ => "Child",
+                ParentageType.Adopted => KinnectCoreStrings.Relationship.AdoptedChild,
+                ParentageType.Foster => KinnectCoreStrings.Relationship.FosterChild,
+                _ => KinnectCoreStrings.Relationship.Child,
             });
         }
 
         foreach (int siblingId in graph.SiblingsOf(personId, lineage))
         {
-            labels.TryAdd(siblingId, "Sibling");
+            labels.TryAdd(siblingId, KinnectCoreStrings.Relationship.Sibling);
         }
 
         labels.Remove(personId);
@@ -183,7 +183,21 @@ public class PersonEventService(
             ? []
             : (await personRepository.FindAsync(new SearchOptions<Person> { Query = other => ids.Contains(other.Id) })).ToList();
 
-        string[] order = ["Spouse", "Father", "Mother", "Adoptive father", "Adoptive mother", "Foster father", "Foster mother", "Parent", "Child", "Adopted child", "Foster child", "Sibling"];
+        string[] order =
+        [
+            KinnectCoreStrings.Relationship.Spouse,
+            KinnectCoreStrings.Parentage.Father,
+            KinnectCoreStrings.Parentage.Mother,
+            KinnectCoreStrings.Parentage.AdoptiveFather,
+            KinnectCoreStrings.Parentage.AdoptiveMother,
+            KinnectCoreStrings.Parentage.FosterFather,
+            KinnectCoreStrings.Parentage.FosterMother,
+            KinnectCoreStrings.Relationship.Parent,
+            KinnectCoreStrings.Relationship.Child,
+            KinnectCoreStrings.Relationship.AdoptedChild,
+            KinnectCoreStrings.Relationship.FosterChild,
+            KinnectCoreStrings.Relationship.Sibling,
+        ];
         IReadOnlyList<CloseRelativeDto> relatives = found
             .OrderBy(other => Array.IndexOf(order, labels[other.Id]))
             .ThenBy(other => other.GivenNames, StringComparer.OrdinalIgnoreCase)
@@ -192,7 +206,7 @@ public class PersonEventService(
             {
                 PersonId = other.Id,
                 FullName = PersonDisplay.Name(other),
-                Relationship = labels[other.Id],
+                Relationship = KinnectText.Text(labels[other.Id]),
             })
             .ToList();
 
@@ -203,13 +217,13 @@ public class PersonEventService(
         string eventType = request.EventType.ToUpperInvariant();
         if (PersonEventType.IsNonTimelineEventType(eventType))
         {
-            return Result.Invalid(new ValidationError("This event type is not stored on the timeline."));
+            return Result.Invalid(new ValidationError(KinnectText.Text(KinnectServicesStrings.Event.NotOnTimeline)));
         }
 
         if (await HasSingleInstanceConflictAsync(personId, eventType))
         {
             return Result.Invalid(new ValidationError(
-                $"{PersonEventType.GetLabel(eventType)} can only be added once."));
+                KinnectText.Format(KinnectServicesStrings.Event.CanOnlyBeAddedOnce, PersonEventType.GetLabel(eventType))));
         }
 
         var evt = await eventRepository.InsertAsync(new PersonEvent
@@ -235,7 +249,7 @@ public class PersonEventService(
         var evt = await eventRepository.FindOneAsync(id);
         if (evt is null)
         {
-            return Result.NotFound("Event not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Event.NotFound));
         }
 
         await eventRepository.DeleteAsync(evt);
@@ -246,7 +260,7 @@ public class PersonEventService(
     {
         var evt = await eventRepository.FindOneAsync(id);
         return evt is null
-            ? Result.NotFound("Event not found.")
+            ? Result.NotFound(KinnectText.Text(KinnectServicesStrings.Event.NotFound))
             : Result.Success(evt.ToDto());
     }
 
@@ -270,20 +284,20 @@ public class PersonEventService(
         var evt = await eventRepository.FindOneAsync(id);
         if (evt is null)
         {
-            return Result.NotFound("Event not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Event.NotFound));
         }
 
         string eventType = request.EventType.ToUpperInvariant();
 
         if (PersonEventType.IsNonTimelineEventType(eventType))
         {
-            return Result.Invalid(new ValidationError("This event type is not stored on the timeline."));
+            return Result.Invalid(new ValidationError(KinnectText.Text(KinnectServicesStrings.Event.NotOnTimeline)));
         }
 
         if (await HasSingleInstanceConflictAsync(evt.PersonId, eventType, evt.Id))
         {
             return Result.Invalid(new ValidationError(
-                $"{PersonEventType.GetLabel(eventType)} can only be added once."));
+                KinnectText.Format(KinnectServicesStrings.Event.CanOnlyBeAddedOnce, PersonEventType.GetLabel(eventType))));
         }
 
         evt.EventType = eventType;

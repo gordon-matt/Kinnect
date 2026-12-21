@@ -1,3 +1,6 @@
+using Kinnect.Localization;
+using Kinnect.Models.Localization;
+
 namespace Kinnect.Models.Dto;
 
 public static class PersonEventType
@@ -53,57 +56,57 @@ public static class PersonEventType
 
     private static readonly Dictionary<string, string> Labels = new(StringComparer.OrdinalIgnoreCase)
     {
-        [Birth] = "Birth",
-        [Death] = "Death",
-        [Burial] = "Burial",
-        [Cremation] = "Cremation",
-        [Christening] = "Christening",
-        [Baptism] = "Baptism",
-        [BarMitzvah] = "Bar Mitzvah",
-        [BasMitzvah] = "Bas Mitzvah",
-        [Blessing] = "Blessing",
-        [AdultChristening] = "Adult Christening",
-        [Confirmation] = "Confirmation",
-        [FirstCommunion] = "First Communion",
-        [Ordination] = "Ordination",
-        [Adoption] = "Adoption",
-        [Marriage] = "Marriage",
-        [Divorce] = "Divorce",
-        [DivorceFiled] = "Divorce Filed",
-        [Annulment] = "Annulment",
-        [Engagement] = "Engagement",
-        [MarriageBanns] = "Marriage Banns",
-        [MarriageContract] = "Marriage Contract",
-        [MarriageLicense] = "Marriage License",
-        [MarriageSettlement] = "Marriage Settlement",
-        [Naturalization] = "Naturalization",
-        [Emigration] = "Emigration",
-        [Immigration] = "Immigration",
-        [Census] = "Census",
-        [Probate] = "Probate",
-        [Will] = "Will",
-        [Graduation] = "Graduation",
-        [Retirement] = "Retirement",
-        [Occupation] = "Occupation",
-        [Education] = "Education",
-        [Religion] = "Religion",
-        [Residence] = "Residence",
-        [Caste] = "Caste",
-        [PhysicalDescription] = "Physical Description",
-        [IdentificationNumber] = "Identification Number",
-        [Nationality] = "Nationality",
-        [NumberOfChildren] = "Number of Children",
-        [NumberOfMarriages] = "Number of Marriages",
-        [Property] = "Property",
-        [SocialSecurityNumber] = "Social Security Number",
-        [Title] = "Title",
-        [Fact] = "Fact",
-        [Custom] = "Custom Event",
+        [Birth] = KinnectModelStrings.Event.Birth,
+        [Death] = KinnectModelStrings.Event.Death,
+        [Burial] = KinnectModelStrings.Event.Burial,
+        [Cremation] = KinnectModelStrings.Event.Cremation,
+        [Christening] = KinnectModelStrings.Event.Christening,
+        [Baptism] = KinnectModelStrings.Event.Baptism,
+        [BarMitzvah] = KinnectModelStrings.Event.BarMitzvah,
+        [BasMitzvah] = KinnectModelStrings.Event.BasMitzvah,
+        [Blessing] = KinnectModelStrings.Event.Blessing,
+        [AdultChristening] = KinnectModelStrings.Event.AdultChristening,
+        [Confirmation] = KinnectModelStrings.Event.Confirmation,
+        [FirstCommunion] = KinnectModelStrings.Event.FirstCommunion,
+        [Ordination] = KinnectModelStrings.Event.Ordination,
+        [Adoption] = KinnectModelStrings.Event.Adoption,
+        [Marriage] = KinnectModelStrings.Event.Marriage,
+        [Divorce] = KinnectModelStrings.Event.Divorce,
+        [DivorceFiled] = KinnectModelStrings.Event.DivorceFiled,
+        [Annulment] = KinnectModelStrings.Event.Annulment,
+        [Engagement] = KinnectModelStrings.Event.Engagement,
+        [MarriageBanns] = KinnectModelStrings.Event.MarriageBanns,
+        [MarriageContract] = KinnectModelStrings.Event.MarriageContract,
+        [MarriageLicense] = KinnectModelStrings.Event.MarriageLicense,
+        [MarriageSettlement] = KinnectModelStrings.Event.MarriageSettlement,
+        [Naturalization] = KinnectModelStrings.Event.Naturalization,
+        [Emigration] = KinnectModelStrings.Event.Emigration,
+        [Immigration] = KinnectModelStrings.Event.Immigration,
+        [Census] = KinnectModelStrings.Event.Census,
+        [Probate] = KinnectModelStrings.Event.Probate,
+        [Will] = KinnectModelStrings.Event.Will,
+        [Graduation] = KinnectModelStrings.Event.Graduation,
+        [Retirement] = KinnectModelStrings.Event.Retirement,
+        [Occupation] = KinnectModelStrings.Event.Occupation,
+        [Education] = KinnectModelStrings.Event.Education,
+        [Religion] = KinnectModelStrings.Event.Religion,
+        [Residence] = KinnectModelStrings.Event.Residence,
+        [Caste] = KinnectModelStrings.Event.Caste,
+        [PhysicalDescription] = KinnectModelStrings.Event.PhysicalDescription,
+        [IdentificationNumber] = KinnectModelStrings.Event.IdentificationNumber,
+        [Nationality] = KinnectModelStrings.Event.Nationality,
+        [NumberOfChildren] = KinnectModelStrings.Event.NumberOfChildren,
+        [NumberOfMarriages] = KinnectModelStrings.Event.NumberOfMarriages,
+        [Property] = KinnectModelStrings.Event.Property,
+        [SocialSecurityNumber] = KinnectModelStrings.Event.SocialSecurityNumber,
+        [Title] = KinnectModelStrings.Event.Title,
+        [Fact] = KinnectModelStrings.Event.Fact,
+        [Custom] = KinnectModelStrings.Event.Custom,
     };
 
     public static string GetLabel(string type) => string.IsNullOrWhiteSpace(type)
-            ? "Custom Event"
-            : Labels.TryGetValue(type, out string? label) ? label : $"Custom Event ({type})";
+            ? KinnectText.Text(KinnectModelStrings.Event.Custom)
+            : Labels.TryGetValue(type, out string? key) ? KinnectText.Text(key) : KinnectText.Format(KinnectModelStrings.Event.CustomWithTag, type);
 
     /// <summary>
     /// A custom event stored before the original tag was kept on <see cref="Custom"/> may have that tag in the
@@ -146,7 +149,7 @@ public static class PersonEventType
     /// <summary>Types that belong on the person timeline. Marriage, divorce and engagement live on the spouse relationship.</summary>
     public static IEnumerable<(string Type, string Label)> TimelineSelectableTypes =>
         Labels.Where(kv => !NonTimelineEventTypes.Contains(kv.Key))
-            .Select(kv => (kv.Key, kv.Value));
+            .Select(kv => (kv.Key, GetLabel(kv.Key)));
 
     private static readonly HashSet<string> NonTimelineEventTypes =
     [

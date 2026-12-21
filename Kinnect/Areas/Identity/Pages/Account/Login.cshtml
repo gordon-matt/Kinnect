@@ -1,12 +1,13 @@
 @page
 @model LoginModel
+@inject IStringLocalizer T
 @{
-    ViewData["Title"] = "Sign in";
+    ViewData["Title"] = T[KinnectStrings.Identity.SignIn].Value;
     Layout = "/Areas/Identity/Pages/Account/_Layout.cshtml";
 }
 
 <h1>@ViewData["Title"]</h1>
-<p class="nf-hint">Use your Kinnect account to continue.</p>
+<p class="nf-hint">@T[KinnectStrings.Identity.SignInHint]</p>
 
 <form id="account" method="post">
     <div asp-validation-summary="ModelOnly" class="nf-validation" role="alert"></div>
@@ -25,14 +26,14 @@
 
     <label class="nf-check">
         <input asp-for="Input.RememberMe" />
-        <span>Remember me</span>
+        <span>@T[KinnectStrings.Identity.RememberMe]</span>
     </label>
 
-    <button id="login-submit" type="submit" class="nf-button nf-button-primary nf-button-block">Sign in</button>
+    <button id="login-submit" type="submit" class="nf-button nf-button-primary nf-button-block">@T[KinnectStrings.Identity.SignIn]</button>
 </form>
 
 <div class="nf-hint" style="display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.9rem;">
-    <a asp-page="./ForgotPassword">Forgot your password?</a>
-    <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Register as a new user</a>
-    <a asp-page="./ResendEmailConfirmation">Resend email confirmation</a>
+    <a asp-page="./ForgotPassword">@T[KinnectStrings.Identity.ForgotPassword]</a>
+    <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">@T[KinnectStrings.Identity.RegisterNew]</a>
+    <a asp-page="./ResendEmailConfirmation">@T[KinnectStrings.Identity.ResendConfirmation]</a>
 </div>

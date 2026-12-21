@@ -172,7 +172,7 @@ public partial class GedcomService(
                 }
                 else
                 {
-                    return Result.Error("The archive does not contain a GEDCOM (.ged or .gedcom) or a GEDCOM X document.");
+                    return Result.Error(KinnectText.Text(KinnectServicesStrings.Gedcom.ArchiveMissingTree));
                 }
             }
             else if (await ReadGedcomXAsync(uploadPath) is { } document)
@@ -191,7 +191,7 @@ public partial class GedcomService(
                 if (!read.IsSuccess)
                 {
                     string detail = string.Join(" ", read.Errors.Concat(read.ValidationErrors.Select(error => error.ErrorMessage)));
-                    return Result.Error(string.IsNullOrWhiteSpace(detail) ? "The file could not be read as GEDCOM." : detail);
+                    return Result.Error(string.IsNullOrWhiteSpace(detail) ? KinnectText.Text(KinnectServicesStrings.Gedcom.Unreadable) : detail);
                 }
 
                 dataset = read.Value;
@@ -223,7 +223,7 @@ public partial class GedcomService(
         catch (Exception ex)
         {
             logger.LogError(ex, "GEDCOM import failed");
-            return Result.Error($"GEDCOM import failed: {ex.Message}");
+            return Result.Error(KinnectText.Format(KinnectServicesStrings.Gedcom.ImportFailed, ex.Message));
         }
         finally
         {

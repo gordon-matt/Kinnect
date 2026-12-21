@@ -5,6 +5,8 @@ global using Heroicsoft.NetForge.Abstractions.Auth;
 global using Heroicsoft.NetForge.Components.Layout;
 global using Heroicsoft.NetForge.Components.Theming;
 global using Kinnect.Data.Entities;
+global using Kinnect.Localization;
+global using Microsoft.Extensions.Localization;
 global using Kinnect.Models.Dto;
 global using Kinnect.Models.Requests;
 global using Kinnect.Services;

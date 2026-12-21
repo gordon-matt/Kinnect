@@ -35,7 +35,7 @@ public class ParentSetService(
     IRepository<PersonEvent> eventRepository,
     IUserContextService userContext) : IParentSetService
 {
-    private const string Hidden = "Those parents can't be added.";
+    private static string Hidden => KinnectText.Text(KinnectServicesStrings.Parents.Hidden);
 
     public ParentViewer Viewer
     {
@@ -66,7 +66,7 @@ public class ParentSetService(
         var data = await LoadAsync();
         if (!data.People.TryGetValue(childId, out var child))
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         var viewer = Viewer;
@@ -84,7 +84,7 @@ public class ParentSetService(
 
         if (request.Visibility != LinkVisibility.Everyone && !ParentSetAccess.CanChangeVisibility(child, viewer))
         {
-            return Result.Forbidden("Only an administrator or the person themselves can limit who sees these parents.");
+            return Result.Forbidden(KinnectText.Text(KinnectServicesStrings.Parents.VisibilityForbidden));
         }
 
         var existing = data.SetsOf(childId).ToList();
@@ -117,7 +117,7 @@ public class ParentSetService(
         var set = data.Sets.FirstOrDefault(candidate => candidate.Id == setId);
         if (set is null || !data.People.TryGetValue(set.ChildPersonId, out var child) || !ParentSetAccess.CanSee(set.Visibility, viewer, child.UserId))
         {
-            return Result.NotFound("Those parents are no longer there.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Parents.Gone));
         }
 
         if (!ParentSetAccess.CanEditChild(child, viewer))
@@ -136,7 +136,7 @@ public class ParentSetService(
         {
             if (!ParentSetAccess.CanChangeVisibility(child, viewer))
             {
-                return Result.Forbidden("Only an administrator or the person themselves can limit who sees these parents.");
+                return Result.Forbidden(KinnectText.Text(KinnectServicesStrings.Parents.VisibilityForbidden));
             }
 
             set.Visibility = request.Visibility;
@@ -165,7 +165,7 @@ public class ParentSetService(
         var set = data.Sets.FirstOrDefault(candidate => candidate.Id == setId);
         if (set is null || !data.People.TryGetValue(set.ChildPersonId, out var child) || !ParentSetAccess.CanSee(set.Visibility, Viewer, child.UserId))
         {
-            return Result.NotFound("Those parents are no longer there.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Parents.Gone));
         }
 
         if (!ParentSetAccess.CanEditChild(child, Viewer))
@@ -184,7 +184,7 @@ public class ParentSetService(
         var set = data.Sets.FirstOrDefault(candidate => candidate.Id == setId);
         if (set is null)
         {
-            return Result.NotFound("Those parents are no longer there.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Parents.Gone));
         }
 
         var current = data.MembersOf(setId).Select(member => member.ParentPersonId).ToList();
@@ -202,7 +202,7 @@ public class ParentSetService(
         var set = data.Sets.FirstOrDefault(candidate => candidate.Id == setId);
         if (set is null)
         {
-            return Result.NotFound("Those parents are no longer there.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Parents.Gone));
         }
 
         var remaining = data.MembersOf(setId).Select(member => member.ParentPersonId).Where(id => id != parentId).ToList();
@@ -215,7 +215,7 @@ public class ParentSetService(
         var viewer = Viewer;
         if (!data.People.TryGetValue(childId, out var child))
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         var visible = ParentGraph.Build(data.VisibleViews(viewer, publicOnly: false)).SetsOf(childId)
@@ -246,7 +246,7 @@ public class ParentSetService(
         var viewer = Viewer;
         if (!data.People.TryGetValue(childId, out var child))
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         var visibleStored = data.SetsOf(childId).Where(set => ParentSetAccess.CanSee(set.Visibility, viewer, child.UserId)).ToList();
@@ -377,17 +377,17 @@ public class ParentSetService(
     {
         if (!Enum.IsDefined(request.Type) || !Enum.IsDefined(request.Visibility))
         {
-            return ("Choose birth, adopted or foster.", ResultStatus.Invalid);
+            return (KinnectText.Text(KinnectServicesStrings.Parents.ChooseType), ResultStatus.Invalid);
         }
 
         if (parentIds.Count == 0)
         {
-            return ("A set of parents needs a father, a mother, or both.", ResultStatus.Invalid);
+            return (KinnectText.Text(KinnectServicesStrings.Parents.NeedsFatherOrMother), ResultStatus.Invalid);
         }
 
         if (parentIds.Any(id => !data.People.ContainsKey(id)))
         {
-            return ("That person is no longer in the family.", ResultStatus.Invalid);
+            return (KinnectText.Text(KinnectServicesStrings.Parents.PersonGone), ResultStatus.Invalid);
         }
 
         PartialDate? date = null;
@@ -395,7 +395,7 @@ public class ParentSetService(
         {
             if (!PartialDate.TryCreate(year, request.Month, request.Month is null ? null : request.Day, out var parsed))
             {
-                return ("Use a real date, such as 1987, 1987-06 or 1987-06-14.", ResultStatus.Invalid);
+                return (KinnectText.Text(KinnectServicesStrings.Parents.NeedRealDate), ResultStatus.Invalid);
             }
 
             date = parsed;
@@ -422,7 +422,7 @@ public class ParentSetService(
             {
                 // A hidden birth set is refused with the same words as any other hidden clash, so its existence stays private.
                 return ParentSetAccess.CanSee(otherBirth.Visibility, viewer, child.UserId)
-                    ? ($"{child.GivenNames} already has birth parents.", ResultStatus.Conflict)
+                    ? (KinnectText.Format(KinnectServicesStrings.Parents.AlreadyHasBirthParents, child.GivenNames), ResultStatus.Conflict)
                     : (Hidden, ResultStatus.Conflict);
             }
         }
@@ -434,7 +434,7 @@ public class ParentSetService(
         return duplicate is null
             ? null
             : ParentSetAccess.CanSee(duplicate.Visibility, viewer, child.UserId)
-                ? ($"{child.GivenNames} already has that set of parents.", ResultStatus.Conflict)
+                ? (KinnectText.Format(KinnectServicesStrings.Parents.AlreadyHasSet, child.GivenNames), ResultStatus.Conflict)
                 : (Hidden, ResultStatus.Conflict);
     }
 

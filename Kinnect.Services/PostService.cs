@@ -9,7 +9,7 @@ public class PostService(IMappedRepository<PostDto, Post> postRepository, IRepos
         var author = await personRepository.FindOneAsync(authorPersonId);
         if (author is null)
         {
-            return Result.NotFound("Author person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Post.AuthorNotFound));
         }
 
         var now = DateTime.UtcNow;
@@ -37,7 +37,7 @@ public class PostService(IMappedRepository<PostDto, Post> postRepository, IRepos
 
         if (post is null)
         {
-            return Result.NotFound("Post not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Post.NotFound));
         }
 
         if (post.AuthorUserId != currentUserId)
@@ -57,7 +57,7 @@ public class PostService(IMappedRepository<PostDto, Post> postRepository, IRepos
             Include = query => query.Include(p => p.Author)
         });
 
-        return post is null ? (Result<PostDto>)Result.NotFound("Post not found.") : Result.Success(post);
+        return post is null ? (Result<PostDto>)Result.NotFound(KinnectText.Text(KinnectServicesStrings.Post.NotFound)) : Result.Success(post);
     }
 
     public async Task<Result<IEnumerable<PostDto>>> GetByPersonAsync(int personId)
@@ -109,7 +109,7 @@ public class PostService(IMappedRepository<PostDto, Post> postRepository, IRepos
 
         if (post is null)
         {
-            return Result.NotFound("Post not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Post.NotFound));
         }
 
         if (post.AuthorUserId != currentUserId)

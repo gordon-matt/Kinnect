@@ -1,5 +1,7 @@
 @page "/error"
 @attribute [AllowAnonymous]
 
-<PageTitle>Error</PageTitle>
+@inject IStringLocalizer T
+
+<PageTitle>@T[KinnectStrings.Error.Title]</PageTitle>
 <ErrorContent />

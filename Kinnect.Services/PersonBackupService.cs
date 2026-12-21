@@ -159,7 +159,7 @@ public sealed class PersonBackupService(
     {
         if (!TryResolveExistingBackupFile(fileName, out string? path, out string? error))
         {
-            return Task.FromResult(Result.Invalid(new ValidationError(error ?? "Invalid backup file.")));
+            return Task.FromResult(Result.Invalid(new ValidationError(error ?? KinnectText.Text(KinnectServicesStrings.Backup.InvalidFile))));
         }
 
         File.Delete(path!);
@@ -191,7 +191,7 @@ public sealed class PersonBackupService(
     {
         if (!TryResolveExistingBackupFile(fileName, out string? path, out string? error))
         {
-            return Result.Invalid(new ValidationError(error ?? "Invalid backup file."));
+            return Result.Invalid(new ValidationError(error ?? KinnectText.Text(KinnectServicesStrings.Backup.InvalidFile)));
         }
 
         PersonTreeBackupDocument? doc;
@@ -203,17 +203,17 @@ public sealed class PersonBackupService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to read person backup {File}", fileName);
-            return Result.Error("Could not read or parse the backup file.");
+            return Result.Error(KinnectText.Text(KinnectServicesStrings.Backup.Unreadable));
         }
 
         if (doc is null || doc.SchemaVersion is < 1 or > 7)
         {
-            return Result.Invalid(new ValidationError("Unsupported or empty backup file."));
+            return Result.Invalid(new ValidationError(KinnectText.Text(KinnectServicesStrings.Backup.Unsupported)));
         }
 
         if (doc.People.Count == 0)
         {
-            return Result.Invalid(new ValidationError("Backup contains no people."));
+            return Result.Invalid(new ValidationError(KinnectText.Text(KinnectServicesStrings.Backup.NoPeople)));
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
@@ -362,7 +362,7 @@ public sealed class PersonBackupService(
         {
             await transaction.RollbackAsync(cancellationToken);
             logger.LogError(ex, "Person tree restore failed for {File}", fileName);
-            return Result.Error("Restore failed. No changes were applied.");
+            return Result.Error(KinnectText.Text(KinnectServicesStrings.Backup.RestoreFailed));
         }
     }
 
@@ -376,20 +376,20 @@ public sealed class PersonBackupService(
 
         if (string.IsNullOrWhiteSpace(fileName))
         {
-            error = "File name is required.";
+            error = KinnectText.Text(KinnectServicesStrings.Backup.FileNameRequired);
             return false;
         }
 
         string safe = Path.GetFileName(fileName);
         if (!safe.Equals(fileName, StringComparison.Ordinal) || !safe.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
         {
-            error = "Invalid file name.";
+            error = KinnectText.Text(KinnectServicesStrings.Backup.InvalidFileName);
             return false;
         }
 
         if (!safe.StartsWith("person-backup-", StringComparison.OrdinalIgnoreCase))
         {
-            error = "Not a recognized backup file.";
+            error = KinnectText.Text(KinnectServicesStrings.Backup.NotRecognized);
             return false;
         }
 
@@ -399,13 +399,13 @@ public sealed class PersonBackupService(
         string relative = Path.GetRelativePath(root, candidate);
         if (relative.StartsWith("..", StringComparison.Ordinal))
         {
-            error = "Invalid path.";
+            error = KinnectText.Text(KinnectServicesStrings.Backup.InvalidPath);
             return false;
         }
 
         if (!File.Exists(candidate))
         {
-            error = "Backup file not found.";
+            error = KinnectText.Text(KinnectServicesStrings.Backup.NotFound);
             return false;
         }
 

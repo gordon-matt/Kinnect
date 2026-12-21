@@ -4,13 +4,14 @@
 @inject IPhotoService Photos
 @inject IPersonService People
 @inject IUserContextService Users
+@inject IStringLocalizer T
 @implements IAsyncDisposable
 
 <div class="kinnect-lightbox" @onclick="CloseAsync">
     <div class="kinnect-card @(ShowPanel ? "kinnect-lightbox-wide" : null)" @onclick:stopPropagation="true">
         <div class="kinnect-split">
             <h2>@Title</h2>
-            <button type="button" class="nf-icon-button" title="Close" @onclick="CloseAsync"><Icon Name="x" /></button>
+            <button type="button" class="nf-icon-button" title="@T[KinnectStrings.Common.Close]" @onclick="CloseAsync"><Icon Name="x" /></button>
         </div>
         <div class="@(ShowPanel ? "kinnect-lightbox-body" : null)">
             <div class="kinnect-lightbox-stage">
@@ -18,7 +19,7 @@
                 {
                     <label class="nf-check">
                         <input type="checkbox" @bind="showAnnotations" @bind:after="ToggleAnnotationsAsync" />
-                        Show annotations
+                        @T[KinnectStrings.Lightbox.ShowAnnotations]
                     </label>
                 }
                 <img @ref="image" src="@ImageUrl" alt="@Title" />
@@ -30,10 +31,10 @@
             @if (ShowPanel)
             {
                 <aside class="kinnect-lightbox-side">
-                    <p class="kinnect-lightbox-heading">People in this photo</p>
+                    <p class="kinnect-lightbox-heading">@T[KinnectStrings.Lightbox.PeopleInPhoto]</p>
                     @if (tagged.Count == 0)
                     {
-                        <p class="kinnect-muted">Nobody tagged yet.</p>
+                        <p class="kinnect-muted">@T[KinnectStrings.Lightbox.NobodyTagged]</p>
                     }
                     else
                     {
@@ -43,7 +44,7 @@
                                 <a href="@($"/people/{person.PersonId}")">@person.Name</a>
                                 @if (CanEdit)
                                 {
-                                    <button type="button" class="nf-icon-button" title="Remove tag" @onclick="() => UntagAsync(person.PersonId)"><Icon Name="x" /></button>
+                                    <button type="button" class="nf-icon-button" title="@T[KinnectStrings.Lightbox.RemoveTag]" @onclick="() => UntagAsync(person.PersonId)"><Icon Name="x" /></button>
                                 }
                             </div>
                         }
@@ -51,7 +52,7 @@
                     @if (CanEdit)
                     {
                         <div class="kinnect-tag-search">
-                            <input class="nf-input" placeholder="#Type name to tag..." autocomplete="off" value="@tagQuery" @oninput="OnTagInput" />
+                            <input class="nf-input" placeholder="@T[KinnectStrings.Lightbox.TagPlaceholder]" autocomplete="off" value="@tagQuery" @oninput="OnTagInput" />
                             @if (tagResults.Count > 0)
                             {
                                 <div class="kinnect-tag-results">
@@ -66,22 +67,22 @@
 
                     @if (CanEdit || HasAnnotations)
                     {
-                        <p class="kinnect-lightbox-heading">Annotations</p>
+                        <p class="kinnect-lightbox-heading">@T[KinnectStrings.Lightbox.Annotations]</p>
                         @if (CanEdit)
                         {
-                            <button type="button" class="nf-button" @onclick='() => UseToolAsync("rectangle")'><Icon Name="rectangle" Size="16" /> Rectangle</button>
-                            <button type="button" class="nf-button" @onclick='() => UseToolAsync("polygon")'><Icon Name="polygon" Size="16" /> Polygon</button>
-                            <button type="button" class="nf-button" @onclick="EditTextAsync"><Icon Name="edit" Size="16" /> Edit Text</button>
-                            <button type="button" class="nf-button nf-button-danger" @onclick="DeleteSelectedAsync"><Icon Name="trash" Size="16" /> Delete Selected</button>
-                            <button type="button" class="nf-button nf-button-primary" @onclick="SaveAsync"><Icon Name="save" Size="16" /> Save annotations</button>
+                            <button type="button" class="nf-button" @onclick='() => UseToolAsync("rectangle")'><Icon Name="rectangle" Size="16" /> @T[KinnectStrings.Lightbox.Rectangle]</button>
+                            <button type="button" class="nf-button" @onclick='() => UseToolAsync("polygon")'><Icon Name="polygon" Size="16" /> @T[KinnectStrings.Lightbox.Polygon]</button>
+                            <button type="button" class="nf-button" @onclick="EditTextAsync"><Icon Name="edit" Size="16" /> @T[KinnectStrings.Lightbox.EditText]</button>
+                            <button type="button" class="nf-button nf-button-danger" @onclick="DeleteSelectedAsync"><Icon Name="trash" Size="16" /> @T[KinnectStrings.Lightbox.DeleteSelected]</button>
+                            <button type="button" class="nf-button nf-button-primary" @onclick="SaveAsync"><Icon Name="save" Size="16" /> @T[KinnectStrings.Lightbox.SaveAnnotations]</button>
                         }
                         else
                         {
                             <label class="nf-check">
                                 <input type="checkbox" @bind="showAnnotations" @bind:after="ToggleAnnotationsAsync" />
-                                Show annotations
+                                @T[KinnectStrings.Lightbox.ShowAnnotations]
                             </label>
-                            <p class="kinnect-muted">Read-only</p>
+                            <p class="kinnect-muted">@T[KinnectStrings.Lightbox.ReadOnly]</p>
                         }
                     }
                     @if (!string.IsNullOrWhiteSpace(note))
@@ -229,7 +230,7 @@
     {
         await EnsureAsync();
         note = await module!.InvokeAsync<string>("editSelected") == "none"
-            ? "Select an annotation first."
+            ? T[KinnectStrings.Lightbox.SelectAnnotation].Value
             : null;
     }
 
@@ -237,7 +238,7 @@
     {
         await EnsureAsync();
         note = await module!.InvokeAsync<string>("deleteSelected") == "none"
-            ? "Select an annotation first."
+            ? T[KinnectStrings.Lightbox.SelectAnnotation].Value
             : null;
     }
 
@@ -265,7 +266,7 @@
 
         AnnotationsJson = json;
         savedAnnotations = json;
-        note = "Annotations saved.";
+        note = T[KinnectStrings.Lightbox.AnnotationsSaved];
         await AnnotationsSaved.InvokeAsync(json);
     }
 
@@ -341,7 +342,7 @@
     private async Task CloseAsync()
     {
         if (await HasUnsavedAnnotationsAsync()
-            && !await Js.InvokeAsync<bool>("confirm", "Annotations have not been saved. Are you sure you want to close the editor?"))
+            && !await Js.InvokeAsync<bool>("confirm", T[KinnectStrings.Lightbox.UnsavedClose].Value))
         {
             return;
         }

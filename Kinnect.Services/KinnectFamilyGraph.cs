@@ -131,7 +131,7 @@ public sealed class KinnectFamilyGraph(
     {
         if (!int.TryParse(change.PersonId, out int left) || !int.TryParse(change.OtherPersonId, out int right))
         {
-            return Result.Invalid(new ValidationError("Those people are not in Kinnect yet."));
+            return Result.Invalid(new ValidationError(KinnectText.Text(KinnectServicesStrings.Graph.PeopleNotInKinnect)));
         }
 
         var added = await people.AddSpouseAsync(left, right);
@@ -142,7 +142,7 @@ public sealed class KinnectFamilyGraph(
     {
         if (!int.TryParse(change.PersonId, out int left) || !int.TryParse(change.OtherPersonId, out int right))
         {
-            return Result.Invalid(new ValidationError("Those people are not in Kinnect yet."));
+            return Result.Invalid(new ValidationError(KinnectText.Text(KinnectServicesStrings.Graph.PeopleNotInKinnect)));
         }
 
         return change.Link == LinkKind.Spouse
@@ -220,7 +220,7 @@ public sealed class KinnectFamilyGraph(
         var card = change.People.FirstOrDefault(p => p.Id == change.PersonId);
         if (card is null || !int.TryParse(card.Id, out int id))
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         var result = await SaveFieldsAsync(card, id, userId, isAdmin, isEditor);
@@ -232,7 +232,7 @@ public sealed class KinnectFamilyGraph(
         var card = change.People.FirstOrDefault(p => p.Id == change.PersonId);
         if (card is null)
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         var map = change.People
@@ -344,7 +344,7 @@ public sealed class KinnectFamilyGraph(
         var existing = await personRepository.FindOneAsync(id);
         if (existing is null)
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         string? image = ImagePath(card.AvatarUrl) ?? existing.ProfileImagePath;

@@ -43,21 +43,17 @@ public sealed class UnreadMessageEmailJob(
             int count = group.Count();
             bool mentioned = group.Any(n => ChatMentions.Mentions(n.Content, toUserId));
             string subject = mentioned
-                ? "You were mentioned on Kinnect"
+                ? KinnectText.Text(KinnectServicesStrings.Email.MentionedSubject)
                 : count == 1
-                    ? "You have an unread message on Kinnect"
-                    : $"You have {count} unread messages on Kinnect";
+                    ? KinnectText.Text(KinnectServicesStrings.Email.UnreadSubjectOne)
+                    : KinnectText.Format(KinnectServicesStrings.Email.UnreadSubjectMany, count);
 
             string preview = string.Join("\r\n", group.Take(3).Select(n => "- " + ChatMentions.ToPlainText(n.Content)));
+            string plural = count == 1 ? string.Empty : KinnectText.Text(KinnectServicesStrings.Email.PluralS);
             string waiting = mentioned
-                ? $"You were mentioned on Kinnect ({count} unread message{(count == 1 ? "" : "s")})."
-                : $"You have {count} unread message{(count == 1 ? "" : "s")} waiting for you on Kinnect.";
-            string body =
-                $"Hi {info.Username},\r\n\r\n" +
-                waiting + "\r\n\r\n" +
-                preview + "\r\n\r\n" +
-                "Log in to read and reply.\r\n\r\n" +
-                "— The Kinnect team";
+                ? KinnectText.Format(KinnectServicesStrings.Email.MentionedWaiting, count, plural)
+                : KinnectText.Format(KinnectServicesStrings.Email.UnreadWaiting, count, plural);
+            string body = KinnectText.Format(KinnectServicesStrings.Email.Body, info.Username, waiting, preview);
 
             try
             {

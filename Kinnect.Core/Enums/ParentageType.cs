@@ -1,3 +1,5 @@
+using Kinnect.Localization;
+
 namespace Kinnect.Enums;
 
 /// <summary>
@@ -49,28 +51,31 @@ public enum ParentRole
 
 public static class ParentageTypes
 {
-    public static string Label(ParentageType type) => type switch
+    public static string Label(ParentageType type) => KinnectText.Text(type switch
     {
-        ParentageType.Adopted => "Adopted",
-        ParentageType.Foster => "Foster",
-        _ => "Birth",
+        ParentageType.Adopted => KinnectCoreStrings.Parentage.Adopted,
+        ParentageType.Foster => KinnectCoreStrings.Parentage.Foster,
+        _ => KinnectCoreStrings.Parentage.Birth,
+    });
+
+    /// <summary>The catalog key for a parent in a set of this type, so callers can order relatives before localizing.</summary>
+    public static string ParentLabelKey(ParentageType type, ParentRole role) => (type, role) switch
+    {
+        (ParentageType.Adopted, ParentRole.Father) => KinnectCoreStrings.Parentage.AdoptiveFather,
+        (ParentageType.Adopted, ParentRole.Mother) => KinnectCoreStrings.Parentage.AdoptiveMother,
+        (ParentageType.Foster, ParentRole.Father) => KinnectCoreStrings.Parentage.FosterFather,
+        (ParentageType.Foster, ParentRole.Mother) => KinnectCoreStrings.Parentage.FosterMother,
+        (_, ParentRole.Father) => KinnectCoreStrings.Parentage.Father,
+        _ => KinnectCoreStrings.Parentage.Mother,
     };
 
     /// <summary>The label for a parent in a set of this type, such as "Adoptive father".</summary>
-    public static string ParentLabel(ParentageType type, ParentRole role) => (type, role) switch
-    {
-        (ParentageType.Adopted, ParentRole.Father) => "Adoptive father",
-        (ParentageType.Adopted, ParentRole.Mother) => "Adoptive mother",
-        (ParentageType.Foster, ParentRole.Father) => "Foster father",
-        (ParentageType.Foster, ParentRole.Mother) => "Foster mother",
-        (_, ParentRole.Father) => "Father",
-        _ => "Mother",
-    };
+    public static string ParentLabel(ParentageType type, ParentRole role) => KinnectText.Text(ParentLabelKey(type, role));
 
-    public static string Label(LinkVisibility visibility) => visibility switch
+    public static string Label(LinkVisibility visibility) => KinnectText.Text(visibility switch
     {
-        LinkVisibility.FamilyAdmins => "Family administrators only",
-        LinkVisibility.ChildOnly => "The child only",
-        _ => "Everyone in the family",
-    };
+        LinkVisibility.FamilyAdmins => KinnectCoreStrings.Visibility.FamilyAdmins,
+        LinkVisibility.ChildOnly => KinnectCoreStrings.Visibility.ChildOnly,
+        _ => KinnectCoreStrings.Visibility.Everyone,
+    });
 }

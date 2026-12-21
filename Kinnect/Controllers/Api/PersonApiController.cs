@@ -157,12 +157,12 @@ public class PersonApiController(
 
         if (personResult.Value.UserId != null)
         {
-            return BadRequest(new { title = "This person already has an account linked." });
+            return BadRequest(new { title = KinnectText.Text(KinnectStrings.Api.AlreadyLinked) });
         }
 
         if (string.IsNullOrWhiteSpace(request.Email))
         {
-            return BadRequest(new { title = "Email address is required." });
+            return BadRequest(new { title = KinnectText.Text(KinnectStrings.Api.EmailRequired) });
         }
 
         try
@@ -172,7 +172,7 @@ public class PersonApiController(
         }
         catch (Exception)
         {
-            return StatusCode(502, new { title = "Failed to send the invite email. Please check the SMTP settings." });
+            return StatusCode(502, new { title = KinnectText.Text(KinnectStrings.Api.InviteFailed) });
         }
     }
 

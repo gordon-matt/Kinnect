@@ -21,7 +21,7 @@ public class PersonService(
     {
         if (personId == spouseId)
         {
-            return Result.Invalid(new ValidationError("Cannot add self as spouse."));
+            return Result.Invalid(new ValidationError(KinnectText.Text(KinnectServicesStrings.Person.CannotAddSelfAsSpouse)));
         }
 
         int lowId = Math.Min(personId, spouseId);
@@ -31,7 +31,7 @@ public class PersonService(
 
         if (exists)
         {
-            return Result.Conflict("Spouse relationship already exists.");
+            return Result.Conflict(KinnectText.Text(KinnectServicesStrings.Person.SpouseAlreadyExists));
         }
 
         await spouseRepository.InsertAsync(new PersonSpouse { PersonId = lowId, SpouseId = highId });
@@ -91,7 +91,7 @@ public class PersonService(
         var person = await personRepository.FindOneAsync(id);
         if (person is null)
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         // A parent's memberships are restricted, not cascaded, so they go first. The person's own sets cascade.
@@ -109,7 +109,7 @@ public class PersonService(
     public async Task<Result<PersonDto>> GetByIdAsync(int id)
     {
         var person = await personRepository.FindOneAsync(id);
-        return person is null ? (Result<PersonDto>)Result.NotFound("Person not found.") : Result.Success(await WithDetailsAsync(person));
+        return person is null ? (Result<PersonDto>)Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound)) : Result.Success(await WithDetailsAsync(person));
     }
 
     public async Task<Result<PersonDto>> GetByUserIdAsync(string userId)
@@ -119,7 +119,7 @@ public class PersonService(
             Query = x => x.UserId == userId
         });
 
-        return person is null ? (Result<PersonDto>)Result.NotFound("No person record linked to this user.") : Result.Success(await WithDetailsAsync(person));
+        return person is null ? (Result<PersonDto>)Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NoPersonLinked)) : Result.Success(await WithDetailsAsync(person));
     }
 
     public async Task<Result<IEnumerable<FamilyTreeDatum>>> GetFamilyTreeDataAsync()
@@ -209,7 +209,7 @@ public class PersonService(
         var person = await personRepository.FindOneAsync(personId);
         if (person is null)
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         var links = await spouseRepository.FindAsync(new SearchOptions<PersonSpouse>
@@ -272,7 +272,7 @@ public class PersonService(
         bool personExists = await personRepository.ExistsAsync(x => x.Id == personId);
         if (!personExists)
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         var versions = await versionRepository.FindAsync(new SearchOptions<PersonVersion>
@@ -296,13 +296,13 @@ public class PersonService(
         var person = await personRepository.FindOneAsync(personId);
         if (person is null)
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         bool alreadyExists = await personRepository.ExistsAsync(x => x.UserId == userId);
         if (alreadyExists)
         {
-            return Result.Conflict("This user account is already linked to another person.");
+            return Result.Conflict(KinnectText.Text(KinnectServicesStrings.Person.AlreadyLinked));
         }
 
         person.UserId = userId;
@@ -323,7 +323,7 @@ public class PersonService(
 
         if (spouse is null)
         {
-            return Result.NotFound("Spouse relationship not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.SpouseNotFound));
         }
 
         await spouseRepository.DeleteAsync(spouse);
@@ -335,7 +335,7 @@ public class PersonService(
         var person = await personRepository.FindOneAsync(personId);
         if (person is null)
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         var version = await versionRepository.FindOneAsync(new SearchOptions<PersonVersion>
@@ -345,7 +345,7 @@ public class PersonService(
 
         if (version is null)
         {
-            return Result.NotFound("Version not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.VersionNotFound));
         }
 
         await SaveVersionAsync(person, currentUserId);
@@ -353,7 +353,7 @@ public class PersonService(
         var snapshot = JsonSerializer.Deserialize<PersonEditRequest>(version.VersionData);
         if (snapshot is null)
         {
-            return Result.Error("Failed to deserialize version data.");
+            return Result.Error(KinnectText.Text(KinnectServicesStrings.Person.VersionUnreadable));
         }
 
         person.FamilyName = snapshot.FamilyName;
@@ -384,7 +384,7 @@ public class PersonService(
         var person = await personRepository.FindOneAsync(personId);
         if (person is null)
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         string? linkedUserId = person.UserId;
@@ -426,7 +426,7 @@ public class PersonService(
         var person = await personRepository.FindOneAsync(id);
         if (person is null)
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         bool canEdit = person.UserId == currentUserId
@@ -499,7 +499,7 @@ public class PersonService(
         var person = await personRepository.FindOneAsync(id);
         if (person is null)
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         bool canEdit = person.UserId == currentUserId
@@ -528,7 +528,7 @@ public class PersonService(
         var person = await personRepository.FindOneAsync(personId);
         if (person is null)
         {
-            return Result.NotFound("Person not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.NotFound));
         }
 
         bool canEdit = person.UserId == currentUserId
@@ -550,7 +550,7 @@ public class PersonService(
 
         if (link is null)
         {
-            return Result.NotFound("Spouse relationship not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Person.SpouseNotFound));
         }
 
         link.HasEngagement = request.HasEngagement;
@@ -781,12 +781,12 @@ public class PersonService(
 
             if (!Enum.IsDefined(input.Type))
             {
-                errors.Add(new ValidationError("Choose a contact type."));
+                errors.Add(new ValidationError(KinnectText.Text(KinnectServicesStrings.Person.ChooseContactType)));
             }
 
             if (value.Length > Contact.MaxValueLength)
             {
-                errors.Add(new ValidationError($"Contact values can be at most {Contact.MaxValueLength} characters."));
+                errors.Add(new ValidationError(KinnectText.Format(KinnectServicesStrings.Person.ContactTooLong, Contact.MaxValueLength)));
             }
 
             contacts.Add(new Contact
@@ -799,7 +799,7 @@ public class PersonService(
 
         if (contacts.Count > MaxContacts)
         {
-            errors.Add(new ValidationError($"A profile can have at most {MaxContacts} contacts."));
+            errors.Add(new ValidationError(KinnectText.Format(KinnectServicesStrings.Person.TooManyContacts, MaxContacts)));
         }
 
         return (errors, contacts);
@@ -828,18 +828,18 @@ public class PersonService(
 
             if (name.Length == 0)
             {
-                errors.Add(new ValidationError("Give the link a name."));
+                errors.Add(new ValidationError(KinnectText.Text(KinnectServicesStrings.Person.LinkNeedsName)));
             }
             else if (name.Length > PersonLink.MaxNameLength)
             {
-                errors.Add(new ValidationError($"Link names can be at most {PersonLink.MaxNameLength} characters."));
+                errors.Add(new ValidationError(KinnectText.Format(KinnectServicesStrings.Person.LinkNameTooLong, PersonLink.MaxNameLength)));
             }
 
             if (url.Length > PersonLink.MaxUrlLength
                 || !Uri.TryCreate(url, UriKind.Absolute, out var uri)
                 || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
             {
-                errors.Add(new ValidationError("Links need an http or https address."));
+                errors.Add(new ValidationError(KinnectText.Text(KinnectServicesStrings.Person.LinkNeedsHttp)));
             }
 
             links.Add(new PersonLink
@@ -852,7 +852,7 @@ public class PersonService(
 
         if (links.Count > 30)
         {
-            errors.Add(new ValidationError("A profile can have at most 30 links."));
+            errors.Add(new ValidationError(KinnectText.Format(KinnectServicesStrings.Person.TooManyLinks, 30)));
         }
 
         return (errors, links);

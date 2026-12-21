@@ -3,18 +3,19 @@
 
 @inject IPersonService People
 @inject IPhotoService Photos
+@inject IStringLocalizer T
 
-<PageTitle>Photo map</PageTitle>
+<PageTitle>@T[KinnectStrings.Map.PhotoTitle]</PageTitle>
 <div class="kinnect-map-page">
     <PageHeader Title="@title" Description="@note" />
 
     @if (pins is null)
     {
-        <p>Loading…</p>
+        <p>@T[KinnectStrings.Common.Loading]</p>
     }
     else if (pins.Count == 0)
     {
-        <EmptyState Title="No photo places" Description="Photos with coordinates will appear on this map." />
+        <EmptyState Title="@T[KinnectStrings.Map.NoPhotoPlaces]" Description="@T[KinnectStrings.Map.PhotosNeedCoordinates]" />
     }
     else
     {
@@ -26,16 +27,17 @@
     [Parameter]
     public int PersonId { get; set; }
 
-    private string title = "Photo map";
+    private string title = string.Empty;
     private string? note;
     private List<MapPinDto>? pins;
 
     protected override async Task OnInitializedAsync()
     {
+        title = T[KinnectStrings.Map.PhotoTitle];
         var person = await People.GetByIdAsync(PersonId);
         if (person.IsSuccess)
         {
-            title = PersonDisplay.Name(person.Value) + " — photos";
+            title = T[KinnectStrings.Map.PhotosSuffix, PersonDisplay.Name(person.Value)];
         }
 
         var photos = await Photos.GetByPersonAsync(PersonId);
@@ -46,7 +48,7 @@
         }
 
         int missing = photos.Value.Count(photo => photo.Latitude is null || photo.Longitude is null);
-        note = missing == 0 ? null : missing == 1 ? "1 photo has no location." : $"{missing} photos have no location.";
+        note = missing == 0 ? null : missing == 1 ? T[KinnectStrings.Map.OnePhotoNoLocation].Value : T[KinnectStrings.Map.ManyPhotosNoLocation, missing].Value;
         pins = photos.Value
             .Where(photo => photo.Latitude is not null && photo.Longitude is not null)
             .Select(photo => new MapPinDto

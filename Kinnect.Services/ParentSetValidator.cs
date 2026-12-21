@@ -67,35 +67,35 @@ public sealed class ParentSetValidator
     {
         if (parentIds.Count is < 1 or > 2)
         {
-            return "A set of parents needs one or two people.";
+            return KinnectText.Text(KinnectServicesStrings.Parents.NeedsOneOrTwo);
         }
 
         if (parentIds.Distinct().Count() != parentIds.Count)
         {
-            return $"{Name(childId)} lists the same parent twice.";
+            return KinnectText.Format(KinnectServicesStrings.Parents.SameParentTwice, Name(childId));
         }
 
         if (parentIds.Contains(childId))
         {
-            return "A person can't be their own parent.";
+            return KinnectText.Text(KinnectServicesStrings.Parents.OwnParent);
         }
 
         foreach (int parentId in parentIds)
         {
             if (IsAncestorOf(childId, parentId))
             {
-                return $"That would make {Name(childId)} their own ancestor.";
+                return KinnectText.Format(KinnectServicesStrings.Parents.OwnAncestor, Name(childId));
             }
 
             if (births.TryGetValue(parentId, out var parentBorn) && births.TryGetValue(childId, out var childBorn) && childBorn.IsBefore(parentBorn))
             {
-                return $"{Name(childId)} can't be born before {Name(parentId)}.";
+                return KinnectText.Format(KinnectServicesStrings.Parents.BornBeforeParent, Name(childId), Name(parentId));
             }
         }
 
         if (date is PartialDate placed && births.TryGetValue(childId, out var born) && placed.IsBefore(born))
         {
-            return $"{Name(childId)}'s parents can't be dated before they were born.";
+            return KinnectText.Format(KinnectServicesStrings.Parents.DatedBeforeBirth, Name(childId));
         }
 
         return null;
@@ -128,5 +128,5 @@ public sealed class ParentSetValidator
         return false;
     }
 
-    private string Name(int personId) => names.TryGetValue(personId, out string? name) && name.Length > 0 ? name : "That person";
+    private string Name(int personId) => names.TryGetValue(personId, out string? name) && name.Length > 0 ? name : KinnectText.Text(KinnectServicesStrings.Parents.ThatPerson);
 }

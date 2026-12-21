@@ -16,16 +16,17 @@
 @inject IJSRuntime Js
 @inject ToastService Toasts
 @inject DialogService Dialogs
+@inject IStringLocalizer T
 
-<PageTitle>@(person is null ? "Profile" : DisplayName)</PageTitle>
+<PageTitle>@(person is null ? T[KinnectStrings.Profile.Title] : DisplayName)</PageTitle>
 
 @if (missing)
 {
-    <EmptyState Title="Person not found" />
+    <EmptyState Title="@T[KinnectStrings.Profile.NotFound]" />
 }
 else if (person is null)
 {
-    <p>Loading…</p>
+    <p>@T[KinnectStrings.Common.Loading]</p>
 }
 else
 {
@@ -33,24 +34,24 @@ else
         <Actions>
             @if (canEdit && Editing)
             {
-                <button class="nf-button nf-button-primary" type="button" @onclick="SaveAsync">Save</button>
-                <a class="nf-button" href="@($"people/{PersonId}")">Cancel</a>
+                <button class="nf-button nf-button-primary" type="button" @onclick="SaveAsync">@T[KinnectStrings.Common.Save]</button>
+                <a class="nf-button" href="@($"people/{PersonId}")">@T[KinnectStrings.Common.Cancel]</a>
             }
             else if (canEdit)
             {
-                <a class="nf-button nf-button-primary" href="@($"people/{PersonId}/edit")">Edit</a>
+                <a class="nf-button nf-button-primary" href="@($"people/{PersonId}/edit")">@T[KinnectStrings.Common.Edit]</a>
             }
-            <a class="nf-button" href="@($"tree?person={PersonId}")">View on tree</a>
-            <a class="nf-button" href="@($"people/{PersonId}/events/map")">Event map</a>
-            <a class="nf-button" href="@($"people/{PersonId}/photos/map")">Photo map</a>
+            <a class="nf-button" href="@($"tree?person={PersonId}")">@T[KinnectStrings.Profile.ViewOnTree]</a>
+            <a class="nf-button" href="@($"people/{PersonId}/events/map")">@T[KinnectStrings.Profile.EventMap]</a>
+            <a class="nf-button" href="@($"people/{PersonId}/photos/map")">@T[KinnectStrings.Profile.PhotoMap]</a>
         </Actions>
     </PageHeader>
 
     <ul class="kinnect-tabs">
-        @foreach (var name in new[] { "About", "Posts", "Timeline", "Photos", "Videos", "Documents" })
+        @foreach (var name in Tabs)
         {
             <li>
-                <button type="button" class="@(tab == name ? "is-active" : null)" @onclick="() => SelectTab(name)">@name</button>
+                <button type="button" class="@(tab == name ? "is-active" : null)" @onclick="() => SelectTab(name)">@TabLabel(name)</button>
             </li>
         }
     </ul>
@@ -63,32 +64,32 @@ else
                 {
                     <EditForm Model="form" OnValidSubmit="SaveAsync" class="kinnect-card kinnect-stack">
                         <div class="kinnect-pair">
-                            <Field Label="Prefix"><InputText class="nf-input" @bind-Value="form.NamePrefix" /></Field>
-                            <Field Label="Suffix"><InputText class="nf-input" @bind-Value="form.NameSuffix" /></Field>
+                            <Field Label="@T[KinnectStrings.Profile.NamePrefix]"><InputText class="nf-input" @bind-Value="form.NamePrefix" /></Field>
+                            <Field Label="@T[KinnectStrings.Profile.Suffix]"><InputText class="nf-input" @bind-Value="form.NameSuffix" /></Field>
                         </div>
                         <div class="kinnect-pair">
-                            <Field Label="Given names"><InputText class="nf-input" @bind-Value="form.GivenNames" /></Field>
-                            <Field Label="Family name"><InputText class="nf-input" @bind-Value="form.FamilyName" /></Field>
+                            <Field Label="@T[KinnectStrings.Common.GivenNames]"><InputText class="nf-input" @bind-Value="form.GivenNames" /></Field>
+                            <Field Label="@T[KinnectStrings.Common.FamilyName]"><InputText class="nf-input" @bind-Value="form.FamilyName" /></Field>
                         </div>
                         <label class="nf-check">
                             <InputCheckbox Value="FamilyNameFirst" ValueChanged="OnFamilyNameFirstChanged" ValueExpression="() => FamilyNameFirst" />
-                            Family name comes first
+                            @T[KinnectStrings.Profile.FamilyNameFirst]
                         </label>
-                        <small class="kinnect-muted">For names written family name first, such as Nguyen Thanh Ha.</small>
-                        <Field Label="Nickname"><InputText class="nf-input" @bind-Value="form.Nickname" /></Field>
-                        <div class="kinnect-switch" role="group" aria-label="Sex">
-                            <button type="button" class="@(form.IsMale == true ? "is-active" : null)" aria-pressed="@(form.IsMale == true)" @onclick="() => form.IsMale = true">Male</button>
-                            <button type="button" class="@(form.IsMale == false ? "is-active" : null)" aria-pressed="@(form.IsMale == false)" @onclick="() => form.IsMale = false">Female</button>
-                            <button type="button" class="@(form.IsMale is null ? "is-active" : null)" aria-pressed="@(form.IsMale is null)" @onclick="() => form.IsMale = null">Unknown</button>
+                        <small class="kinnect-muted">@T[KinnectStrings.Profile.FamilyNameFirstHint]</small>
+                        <Field Label="@T[KinnectStrings.Profile.Nickname]"><InputText class="nf-input" @bind-Value="form.Nickname" /></Field>
+                        <div class="kinnect-switch" role="group" aria-label="@T[KinnectStrings.Common.Sex]">
+                            <button type="button" class="@(form.IsMale == true ? "is-active" : null)" aria-pressed="@(form.IsMale == true)" @onclick="() => form.IsMale = true">@T[KinnectStrings.Common.Male]</button>
+                            <button type="button" class="@(form.IsMale == false ? "is-active" : null)" aria-pressed="@(form.IsMale == false)" @onclick="() => form.IsMale = false">@T[KinnectStrings.Common.Female]</button>
+                            <button type="button" class="@(form.IsMale is null ? "is-active" : null)" aria-pressed="@(form.IsMale is null)" @onclick="() => form.IsMale = null">@T[KinnectStrings.Common.Unknown]</button>
                         </div>
-                        <Field Label="Occupation"><InputText class="nf-input" @bind-Value="form.Occupation" /></Field>
-                        <Field Label="Education"><InputText class="nf-input" @bind-Value="form.Education" /></Field>
-                        <Field Label="Religion"><InputText class="nf-input" @bind-Value="form.Religion" /></Field>
-                        <Field Label="Notes"><InputTextArea class="nf-textarea" @bind-Value="form.Note" /></Field>
+                        <Field Label="@T[KinnectStrings.Profile.Occupation]"><InputText class="nf-input" @bind-Value="form.Occupation" /></Field>
+                        <Field Label="@T[KinnectStrings.Profile.Education]"><InputText class="nf-input" @bind-Value="form.Education" /></Field>
+                        <Field Label="@T[KinnectStrings.Profile.Religion]"><InputText class="nf-input" @bind-Value="form.Religion" /></Field>
+                        <Field Label="@T[KinnectStrings.Common.Notes]"><InputTextArea class="nf-textarea" @bind-Value="form.Note" /></Field>
                         @if (!mine)
                         {
                             <label class="nf-check">
-                                <InputCheckbox @bind-Value="form.IsDeceased" /> Deceased
+                                <InputCheckbox @bind-Value="form.IsDeceased" /> @T[KinnectStrings.Profile.Deceased]
                             </label>
                         }
                     </EditForm>
@@ -108,7 +109,7 @@ else
                                 @if (person.Links.Count > 0)
                                 {
                                     <div class="kinnect-profile-links">
-                                        <h2>Links</h2>
+                                        <h2>@T[KinnectStrings.Profile.Links]</h2>
                                         <ul>
                                             @foreach (var link in person.Links)
                                             {
@@ -135,47 +136,47 @@ else
                 @if (Users.IsAdmin())
                 {
                     <div class="kinnect-card kinnect-stack">
-                        <h2>User account</h2>
+                        <h2>@T[KinnectStrings.Profile.UserAccount]</h2>
                         @if (person.UserId is null)
                         {
                             @if (openAccounts.Count == 0)
                             {
-                                <p class="kinnect-muted">No unlinked accounts.</p>
+                                <p class="kinnect-muted">@T[KinnectStrings.Profile.NoUnlinkedAccounts]</p>
                             }
                             else
                             {
                                 <select class="nf-select" value="@selectedAccountId" @onchange="ChooseAccount">
-                                    <option value="">Select a user</option>
+                                    <option value="">@T[KinnectStrings.Profile.SelectUser]</option>
                                     @foreach (var account in openAccounts)
                                     {
                                         <option value="@account.UserId">@account.Username (@account.Email)</option>
                                     }
                                 </select>
-                                <button class="nf-button nf-button-sm" type="button" disabled="@string.IsNullOrEmpty(selectedAccountId)" @onclick="LinkAccountAsync">Link user</button>
+                                <button class="nf-button nf-button-sm" type="button" disabled="@string.IsNullOrEmpty(selectedAccountId)" @onclick="LinkAccountAsync">@T[KinnectStrings.Profile.LinkUser]</button>
                             }
                         }
                         else
                         {
                             <p>@linkedAccount</p>
-                            <button class="nf-button nf-button-sm" type="button" @onclick="UnlinkAccountAsync">@(mine ? "This is not me" : "Unlink user")</button>
+                            <button class="nf-button nf-button-sm" type="button" @onclick="UnlinkAccountAsync">@(mine ? T[KinnectStrings.Profile.ThisIsNotMe] : T[KinnectStrings.Profile.UnlinkUser])</button>
                         }
                     </div>
                 }
                 @if (canEdit && Editing)
                 {
                     <div class="kinnect-card kinnect-stack">
-                        <h2>Profile picture</h2>
+                        <h2>@T[KinnectStrings.Profile.ProfilePicture]</h2>
                         @if (!string.IsNullOrWhiteSpace(person.ProfileImagePath))
                         {
                             <img class="kinnect-profile-picture" src="@MediaUrl(person.ProfileImagePath)" alt="" />
                         }
-                        <FileUpload Url="@($"/api/people/{PersonId}/profile-image")" Accept="image/*" Label="Upload picture" Uploaded="OnPictureUploaded" />
+                        <FileUpload Url="@($"/api/people/{PersonId}/profile-image")" Accept="image/*" Label="@T[KinnectStrings.Profile.UploadPicture]" Uploaded="OnPictureUploaded" />
                     </div>
                 }
                 @if (!Editing && person.Contacts.Count > 0)
                 {
                     <div class="kinnect-card kinnect-stack">
-                        <h2>Contact info</h2>
+                        <h2>@T[KinnectStrings.Profile.ContactInfo]</h2>
                         <dl class="kinnect-contacts">
                             @foreach (var contact in person.Contacts)
                             {
@@ -198,29 +199,29 @@ else
                 @if (Editing)
                 {
                     <div class="kinnect-card kinnect-stack">
-                        <h2>Location</h2>
+                        <h2>@T[KinnectStrings.Profile.Location]</h2>
                         <div>@form.Latitude, @form.Longitude</div>
                         <PlaceSearch Selected="OnPlace" />
                         <KinnectMap Mini="true" Pick="true" Pins="ProfilePins" Picked="OnProfileMapPick" />
                     </div>
                     <div class="kinnect-card kinnect-stack">
                         <div class="kinnect-split">
-                            <h2>Links</h2>
-                            <button type="button" class="nf-button nf-button-sm" @onclick="AddLink">Add link</button>
+                            <h2>@T[KinnectStrings.Profile.Links]</h2>
+                            <button type="button" class="nf-button nf-button-sm" @onclick="AddLink">@T[KinnectStrings.Profile.AddLink]</button>
                         </div>
                         @foreach (var link in form.Links ?? [])
                         {
                             <div class="kinnect-link-row">
-                                <input class="nf-input" @bind="link.Name" placeholder="Name" />
+                                <input class="nf-input" @bind="link.Name" placeholder="@T[KinnectStrings.Common.Name]" />
                                 <input class="nf-input" @bind="link.Url" placeholder="https://" />
-                                <button type="button" class="nf-icon-button" title="Remove link" @onclick="() => RemoveLink(link)"><Icon Name="x" Size="16" /></button>
+                                <button type="button" class="nf-icon-button" title="@T[KinnectStrings.Profile.RemoveLink]" @onclick="() => RemoveLink(link)"><Icon Name="x" Size="16" /></button>
                             </div>
                         }
                     </div>
                     <div class="kinnect-card kinnect-stack">
                         <div class="kinnect-split">
-                            <h2>Contact info</h2>
-                            <button type="button" class="nf-button nf-button-sm" @onclick="AddContact">Add contact</button>
+                            <h2>@T[KinnectStrings.Profile.ContactInfo]</h2>
+                            <button type="button" class="nf-button nf-button-sm" @onclick="AddContact">@T[KinnectStrings.Profile.AddContact]</button>
                         </div>
                         @{
                             var contacts = form.Contacts ?? [];
@@ -236,15 +237,15 @@ else
                                         <option value="@type">@ContactTypes.Label(type)</option>
                                     }
                                 </select>
-                                <input class="nf-input" maxlength="@Contact.MaxValueLength" @bind="contact.Value" placeholder="Address, number or URL" />
+                                <input class="nf-input" maxlength="@Contact.MaxValueLength" @bind="contact.Value" placeholder="@T[KinnectStrings.Profile.ContactPlaceholder]" />
                                 <span class="kinnect-contact-actions">
-                                    <button type="button" class="nf-icon-button" title="Move up" disabled="@(position == 0)" @onclick="() => MoveContact(contact, -1)">
+                                    <button type="button" class="nf-icon-button" title="@T[KinnectStrings.Profile.MoveUp]" disabled="@(position == 0)" @onclick="() => MoveContact(contact, -1)">
                                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
                                     </button>
-                                    <button type="button" class="nf-icon-button" title="Move down" disabled="@(position == contacts.Count - 1)" @onclick="() => MoveContact(contact, 1)">
+                                    <button type="button" class="nf-icon-button" title="@T[KinnectStrings.Profile.MoveDown]" disabled="@(position == contacts.Count - 1)" @onclick="() => MoveContact(contact, 1)">
                                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                                     </button>
-                                    <button type="button" class="nf-icon-button" title="Remove contact" @onclick="() => RemoveContact(contact)"><Icon Name="x" Size="16" /></button>
+                                    <button type="button" class="nf-icon-button" title="@T[KinnectStrings.Profile.RemoveContact]" @onclick="() => RemoveContact(contact)"><Icon Name="x" Size="16" /></button>
                                 </span>
                             </div>
                         }
@@ -264,8 +265,8 @@ else
         @if (canEdit && mine)
         {
             <div class="kinnect-card kinnect-stack">
-                <textarea class="nf-textarea" rows="3" @bind="postText" placeholder="Write a post"></textarea>
-                <button class="nf-button nf-button-primary" type="button" @onclick="AddPostAsync">Post</button>
+                <textarea class="nf-textarea" rows="3" @bind="postText" placeholder="@T[KinnectStrings.Profile.WritePost]"></textarea>
+                <button class="nf-button nf-button-primary" type="button" @onclick="AddPostAsync">@T[KinnectStrings.Common.Post]</button>
             </div>
         }
         @foreach (var post in posts)
@@ -290,16 +291,16 @@ else
                                     <strong>@item.Label</strong>
                                     @if (canEdit && item.EventId is int eventId)
                                     {
-                                        <button type="button" class="nf-icon-button kinnect-event-edit" title="Edit event" @onclick="() => BeginEditEvent(eventId)">
+                                        <button type="button" class="nf-icon-button kinnect-event-edit" title="@T[KinnectStrings.Profile.EditEvent]" @onclick="() => BeginEditEvent(eventId)">
                                             <Icon Name="edit" Size="14" />
                                         </button>
                                         @if (PersonEventType.CanCopyToRelatives(item.EventType) && relatives.Count > 0)
                                         {
-                                            <button type="button" class="nf-icon-button kinnect-event-edit" title="Copy to relatives" @onclick="() => BeginCopyEvent(eventId)">
+                                            <button type="button" class="nf-icon-button kinnect-event-edit" title="@T[KinnectStrings.Profile.CopyToRelatives]" @onclick="() => BeginCopyEvent(eventId)">
                                                 <Icon Name="copy" Size="14" />
                                             </button>
                                         }
-                                        <button type="button" class="nf-icon-button kinnect-event-edit" title="Delete event" @onclick="() => DeleteEventAsync(eventId)">
+                                        <button type="button" class="nf-icon-button kinnect-event-edit" title="@T[KinnectStrings.Profile.DeleteEvent]" @onclick="() => DeleteEventAsync(eventId)">
                                             <Icon Name="trash" Size="14" />
                                         </button>
                                     }
@@ -323,19 +324,19 @@ else
                 @if (CopyingEvent is PersonEventDto copying)
                 {
                     <div class="kinnect-card kinnect-stack">
-                        <h2>Copy to relatives</h2>
+                        <h2>@T[KinnectStrings.Profile.CopyToRelatives]</h2>
                         <p><strong>@copying.EventTypeLabel</strong> <span class="kinnect-muted">@copying.DateDisplay</span></p>
                         @CopyChecklist(rowCopyTargets)
                         <div class="kinnect-row">
-                            <button type="button" class="nf-button nf-button-primary" disabled="@(rowCopyTargets.Count == 0)" @onclick="CopyExistingAsync">Copy</button>
-                            <button type="button" class="nf-button" @onclick="CancelCopyEvent">Cancel</button>
+                            <button type="button" class="nf-button nf-button-primary" disabled="@(rowCopyTargets.Count == 0)" @onclick="CopyExistingAsync">@T[KinnectStrings.Common.Copy]</button>
+                            <button type="button" class="nf-button" @onclick="CancelCopyEvent">@T[KinnectStrings.Common.Cancel]</button>
                         </div>
                     </div>
                 }
                 else
                 {
                     <div class="kinnect-card kinnect-stack">
-                        <h2>@(editingEventId is null ? "Add event" : "Edit event")</h2>
+                        <h2>@(editingEventId is null ? T[KinnectStrings.Profile.AddEvent] : T[KinnectStrings.Profile.EditEvent])</h2>
                         <select class="nf-select" @bind="eventForm.EventType">
                             @foreach (var option in EventTypeOptions)
                             {
@@ -343,19 +344,19 @@ else
                             }
                         </select>
                         <div class="kinnect-row">
-                            <input type="number" class="nf-input" @bind="eventYear" placeholder="Year" />
-                            <input type="number" class="nf-input" @bind="eventMonth" placeholder="Month" min="1" max="12" />
-                            <input type="number" class="nf-input" @bind="eventDay" placeholder="Day" min="1" max="31" />
+                            <input type="number" class="nf-input" @bind="eventYear" placeholder="@T[KinnectStrings.Common.Year]" />
+                            <input type="number" class="nf-input" @bind="eventMonth" placeholder="@T[KinnectStrings.Common.Month]" min="1" max="12" />
+                            <input type="number" class="nf-input" @bind="eventDay" placeholder="@T[KinnectStrings.Common.Day]" min="1" max="31" />
                         </div>
-                        <input class="nf-input" @bind="eventForm.Description" placeholder="Description" />
-                        <input class="nf-input" @bind="eventForm.Place" placeholder="Place" />
-                        <PlaceSearch Label="Place search" Selected="OnEventPlace" />
+                        <input class="nf-input" @bind="eventForm.Description" placeholder="@T[KinnectStrings.Common.Description]" />
+                        <input class="nf-input" @bind="eventForm.Place" placeholder="@T[KinnectStrings.Common.Place]" />
+                        <PlaceSearch Label="@T[KinnectStrings.Profile.PlaceSearch]" Selected="OnEventPlace" />
                         <KinnectMap Mini="true" Pick="true" Pins="EventPins" Picked="OnEventMapPick" />
                         <div class="kinnect-row">
-                            <button class="nf-button nf-button-primary" type="button" @onclick="SaveEventAsync">@(editingEventId is null ? "Add event" : "Save")</button>
+                            <button class="nf-button nf-button-primary" type="button" @onclick="SaveEventAsync">@(editingEventId is null ? T[KinnectStrings.Profile.AddEvent] : T[KinnectStrings.Common.Save])</button>
                             @if (editingEventId is not null)
                             {
-                                <button class="nf-button" type="button" @onclick="CancelEditEvent">Cancel</button>
+                                <button class="nf-button" type="button" @onclick="CancelEditEvent">@T[KinnectStrings.Common.Cancel]</button>
                             }
                         </div>
                     </div>
@@ -368,9 +369,9 @@ else
         <div class="kinnect-profile-stage" @ref="mediaStage">
             <div class="kinnect-media-tools">
                 <div class="kinnect-row">
-                    <input class="nf-input" @bind="mediaQuery" @bind:event="oninput" placeholder="Search title, description, or tag" />
+                    <input class="nf-input" @bind="mediaQuery" @bind:event="oninput" placeholder="@T[KinnectStrings.Profile.SearchMedia]" />
                     <select class="nf-select" @bind="photoPersonFilter">
-                        <option value="">Anyone</option>
+                        <option value="">@T[KinnectStrings.Profile.Anyone]</option>
                         @foreach (var tagged in PhotoPeople)
                         {
                             <option value="@tagged.PersonId">@tagged.Name</option>
@@ -379,12 +380,12 @@ else
                 </div>
                 @if (canEdit && mine)
                 {
-                    <button type="button" class="nf-button nf-button-primary" @onclick="OpenAddPhoto">Add photo</button>
+                    <button type="button" class="nf-button nf-button-primary" @onclick="OpenAddPhoto">@T[KinnectStrings.Profile.AddPhoto]</button>
                 }
             </div>
             @if (photos.Count > 0 && !VisiblePhotos.Any())
             {
-                <p class="kinnect-muted">No matches.</p>
+                <p class="kinnect-muted">@T[KinnectStrings.Common.NoMatches]</p>
             }
             <div class="kinnect-media">
                 @foreach (var photo in VisiblePhotos)
@@ -416,46 +417,46 @@ else
             </div>
             @if (drawer == DrawerKind.AddPhoto)
             {
-                <Drawer Inline BodyClass="kinnect-stack" Title="Add photo" OnClose="CloseDrawer">
-                    <input class="nf-input" @bind="mediaTitle" placeholder="Title" />
-                    <FileUpload Url="/api/photos" Accept="image/*" Label="Upload photo" Fields="@PhotoFields" Uploaded="OnUploaded" />
+                <Drawer Inline BodyClass="kinnect-stack" Title="@T[KinnectStrings.Profile.AddPhoto]" OnClose="CloseDrawer">
+                    <input class="nf-input" @bind="mediaTitle" placeholder="@T[KinnectStrings.Common.Title]" />
+                    <FileUpload Url="/api/photos" Accept="image/*" Label="@T[KinnectStrings.Profile.UploadPhoto]" Fields="@PhotoFields" Uploaded="OnUploaded" />
                 </Drawer>
             }
             else if (drawer == DrawerKind.EditPhoto && editingPhoto is not null)
             {
-                <Drawer Inline BodyClass="kinnect-stack" Title="Edit photo" OnClose="CloseDrawer">
-                    <Field Label="Title"><input class="nf-input" @bind="editTitle" /></Field>
-                    <Field Label="Description"><textarea class="nf-textarea" rows="2" @bind="editDescription"></textarea></Field>
+                <Drawer Inline BodyClass="kinnect-stack" Title="@T[KinnectStrings.Profile.EditPhoto]" OnClose="CloseDrawer">
+                    <Field Label="@T[KinnectStrings.Common.Title]"><input class="nf-input" @bind="editTitle" /></Field>
+                    <Field Label="@T[KinnectStrings.Common.Description]"><textarea class="nf-textarea" rows="2" @bind="editDescription"></textarea></Field>
                     <div class="kinnect-row">
-                        <input class="nf-input" @bind="editYear" placeholder="Year" />
+                        <input class="nf-input" @bind="editYear" placeholder="@T[KinnectStrings.Common.Year]" />
                         <select class="nf-select" @bind="editMonth">
-                            <option value="">Month</option>
+                            <option value="">@T[KinnectStrings.Common.Month]</option>
                             @for (int month = 1; month <= 12; month++)
                             {
                                 <option value="@month">@month</option>
                             }
                         </select>
                         <select class="nf-select" @bind="editDay">
-                            <option value="">Day</option>
+                            <option value="">@T[KinnectStrings.Common.Day]</option>
                             @for (int day = 1; day <= 31; day++)
                             {
                                 <option value="@day">@day</option>
                             }
                         </select>
                     </div>
-                    <Field Label="Tags"><input class="nf-input" @bind="editTags" placeholder="Comma-separated" /></Field>
+                    <Field Label="@T[KinnectStrings.Common.Tags]"><input class="nf-input" @bind="editTags" placeholder="@T[KinnectStrings.Profile.CommaSeparated]" /></Field>
                     @if (editingPhoto.LatLongAcquiredFromExif)
                     {
-                        <p class="kinnect-muted">Location comes from the photo and stays as @editingPhoto.Latitude, @editingPhoto.Longitude.</p>
+                        <p class="kinnect-muted">@T[KinnectStrings.Profile.LocationFromPhoto, editingPhoto.Latitude ?? 0, editingPhoto.Longitude ?? 0]</p>
                         <KinnectMap Mini="true" Pins="PhotoPins" />
                     }
                     else
                     {
-                        <p class="kinnect-muted">Location: @editLatitude, @editLongitude</p>
-                        <PlaceSearch Label="Photo place" Selected="OnPhotoPlace" />
+                        <p class="kinnect-muted">@T[KinnectStrings.Profile.LocationValue, editLatitude ?? 0, editLongitude ?? 0]</p>
+                        <PlaceSearch Label="@T[KinnectStrings.Profile.PhotoPlace]" Selected="OnPhotoPlace" />
                         <KinnectMap Mini="true" Pick="true" Pins="PhotoPins" Picked="OnPhotoMapPick" />
                     }
-                    <p class="kinnect-lightbox-heading">Linked events</p>
+                    <p class="kinnect-lightbox-heading">@T[KinnectStrings.Profile.LinkedEvents]</p>
                     <div class="kinnect-checks">
                         @foreach (var item in events)
                         {
@@ -465,7 +466,7 @@ else
                             </label>
                         }
                     </div>
-                    <button type="button" class="nf-button nf-button-primary" @onclick="SavePhotoAsync">Save</button>
+                    <button type="button" class="nf-button nf-button-primary" @onclick="SavePhotoAsync">@T[KinnectStrings.Common.Save]</button>
                 </Drawer>
             }
         </div>
@@ -475,16 +476,16 @@ else
         <div class="kinnect-profile-stage" @ref="mediaStage">
             <div class="kinnect-media-tools">
                 <div class="kinnect-row">
-                    <input class="nf-input" @bind="mediaQuery" @bind:event="oninput" placeholder="Search title, description, or tag" />
+                    <input class="nf-input" @bind="mediaQuery" @bind:event="oninput" placeholder="@T[KinnectStrings.Profile.SearchMedia]" />
                 </div>
                 @if (canEdit && mine)
                 {
-                    <button type="button" class="nf-button nf-button-primary" @onclick="OpenAddVideo">Add video</button>
+                    <button type="button" class="nf-button nf-button-primary" @onclick="OpenAddVideo">@T[KinnectStrings.Profile.AddVideo]</button>
                 }
             </div>
             @if (videos.Count > 0 && !VisibleVideos.Any())
             {
-                <p class="kinnect-muted">No matches.</p>
+                <p class="kinnect-muted">@T[KinnectStrings.Common.NoMatches]</p>
             }
             <div class="kinnect-videos">
                 @foreach (var video in VisibleVideos)
@@ -503,7 +504,7 @@ else
                             </button>
                         </div>
                         <button type="button" class="kinnect-media-open" @onclick="() => selectedVideo = video" disabled="@video.IsProcessing">
-                            <div>@(video.IsProcessing ? "Processing…" : video.Title)</div>
+                            <div>@(video.IsProcessing ? T[KinnectStrings.Profile.Processing] : video.Title)</div>
                         </button>
                         @if (video.Tags.Count > 0)
                         {
@@ -523,18 +524,18 @@ else
             </div>
             @if (drawer == DrawerKind.AddVideo)
             {
-                <Drawer Inline BodyClass="kinnect-stack" Title="Add video" OnClose="CloseDrawer">
-                    <input class="nf-input" @bind="mediaTitle" placeholder="Title" />
-                    <FileUpload Url="/api/videos" Accept="video/*" Label="Upload video" Fields="@VideoFields" Uploaded="OnUploaded" />
+                <Drawer Inline BodyClass="kinnect-stack" Title="@T[KinnectStrings.Profile.AddVideo]" OnClose="CloseDrawer">
+                    <input class="nf-input" @bind="mediaTitle" placeholder="@T[KinnectStrings.Common.Title]" />
+                    <FileUpload Url="/api/videos" Accept="video/*" Label="@T[KinnectStrings.Profile.UploadVideo]" Fields="@VideoFields" Uploaded="OnUploaded" />
                 </Drawer>
             }
             else if (drawer == DrawerKind.EditVideo && editingVideo is not null)
             {
-                <Drawer Inline BodyClass="kinnect-stack" Title="Edit video" OnClose="CloseDrawer">
-                    <Field Label="Title"><input class="nf-input" @bind="editTitle" /></Field>
-                    <Field Label="Description"><textarea class="nf-textarea" rows="2" @bind="editDescription"></textarea></Field>
-                    <Field Label="Tags"><input class="nf-input" @bind="editTags" placeholder="Comma-separated" /></Field>
-                    <p class="kinnect-lightbox-heading">Linked events</p>
+                <Drawer Inline BodyClass="kinnect-stack" Title="@T[KinnectStrings.Profile.EditVideo]" OnClose="CloseDrawer">
+                    <Field Label="@T[KinnectStrings.Common.Title]"><input class="nf-input" @bind="editTitle" /></Field>
+                    <Field Label="@T[KinnectStrings.Common.Description]"><textarea class="nf-textarea" rows="2" @bind="editDescription"></textarea></Field>
+                    <Field Label="@T[KinnectStrings.Common.Tags]"><input class="nf-input" @bind="editTags" placeholder="@T[KinnectStrings.Profile.CommaSeparated]" /></Field>
+                    <p class="kinnect-lightbox-heading">@T[KinnectStrings.Profile.LinkedEvents]</p>
                     <div class="kinnect-checks">
                         @foreach (var item in events)
                         {
@@ -544,7 +545,7 @@ else
                             </label>
                         }
                     </div>
-                    <button type="button" class="nf-button nf-button-primary" @onclick="SaveVideoAsync">Save</button>
+                    <button type="button" class="nf-button nf-button-primary" @onclick="SaveVideoAsync">@T[KinnectStrings.Common.Save]</button>
                 </Drawer>
             }
         </div>
@@ -554,16 +555,16 @@ else
         <div class="kinnect-profile-stage" @ref="mediaStage">
             <div class="kinnect-media-tools">
                 <div class="kinnect-row">
-                    <input class="nf-input" @bind="mediaQuery" @bind:event="oninput" placeholder="Search title, description, or tag" />
+                    <input class="nf-input" @bind="mediaQuery" @bind:event="oninput" placeholder="@T[KinnectStrings.Profile.SearchMedia]" />
                 </div>
                 @if (canEdit && mine)
                 {
-                    <button type="button" class="nf-button nf-button-primary" @onclick="OpenAddDocument">Add document</button>
+                    <button type="button" class="nf-button nf-button-primary" @onclick="OpenAddDocument">@T[KinnectStrings.Profile.AddDocument]</button>
                 }
             </div>
             @if (documents.Count > 0 && !VisibleDocuments.Any())
             {
-                <p class="kinnect-muted">No matches.</p>
+                <p class="kinnect-muted">@T[KinnectStrings.Common.NoMatches]</p>
             }
             <ul class="kinnect-list">
                 @foreach (var document in VisibleDocuments)
@@ -591,20 +592,20 @@ else
             </ul>
             @if (drawer == DrawerKind.AddDocument)
             {
-                <Drawer Inline BodyClass="kinnect-stack" Title="Add document" OnClose="CloseDrawer">
-                    <input class="nf-input" @bind="mediaTitle" placeholder="Title" />
-                    <textarea class="nf-textarea" rows="2" @bind="mediaDescription" placeholder="Description"></textarea>
-                    <input class="nf-input" @bind="mediaTags" placeholder="Tags, comma-separated" />
-                    <FileUpload Url="/api/documents" Label="Upload document" Fields="@DocumentFields" Uploaded="OnUploaded" />
+                <Drawer Inline BodyClass="kinnect-stack" Title="@T[KinnectStrings.Profile.AddDocument]" OnClose="CloseDrawer">
+                    <input class="nf-input" @bind="mediaTitle" placeholder="@T[KinnectStrings.Common.Title]" />
+                    <textarea class="nf-textarea" rows="2" @bind="mediaDescription" placeholder="@T[KinnectStrings.Common.Description]"></textarea>
+                    <input class="nf-input" @bind="mediaTags" placeholder="@T[KinnectStrings.Profile.TagsCommaSeparated]" />
+                    <FileUpload Url="/api/documents" Label="@T[KinnectStrings.Profile.UploadDocument]" Fields="@DocumentFields" Uploaded="OnUploaded" />
                 </Drawer>
             }
             else if (drawer == DrawerKind.EditDocument && editingDocument is not null)
             {
-                <Drawer Inline BodyClass="kinnect-stack" Title="Edit document" OnClose="CloseDrawer">
-                    <Field Label="Title"><input class="nf-input" @bind="editTitle" /></Field>
-                    <Field Label="Description"><textarea class="nf-textarea" rows="2" @bind="editDescription"></textarea></Field>
-                    <Field Label="Tags"><input class="nf-input" @bind="editTags" placeholder="Comma-separated" /></Field>
-                    <button type="button" class="nf-button nf-button-primary" @onclick="SaveDocumentAsync">Save</button>
+                <Drawer Inline BodyClass="kinnect-stack" Title="@T[KinnectStrings.Profile.EditDocument]" OnClose="CloseDrawer">
+                    <Field Label="@T[KinnectStrings.Common.Title]"><input class="nf-input" @bind="editTitle" /></Field>
+                    <Field Label="@T[KinnectStrings.Common.Description]"><textarea class="nf-textarea" rows="2" @bind="editDescription"></textarea></Field>
+                    <Field Label="@T[KinnectStrings.Common.Tags]"><input class="nf-input" @bind="editTags" placeholder="@T[KinnectStrings.Profile.CommaSeparated]" /></Field>
+                    <button type="button" class="nf-button nf-button-primary" @onclick="SaveDocumentAsync">@T[KinnectStrings.Common.Save]</button>
                 </Drawer>
             }
         </div>
@@ -631,7 +632,7 @@ else
             <div class="kinnect-card" @onclick:stopPropagation="true">
                 <div class="kinnect-split">
                     <h2>@selectedVideo.Title</h2>
-                    <button type="button" class="nf-icon-button" title="Close" @onclick="() => selectedVideo = null"><Icon Name="x" /></button>
+                    <button type="button" class="nf-icon-button" title="@T[KinnectStrings.Common.Close]" @onclick="() => selectedVideo = null"><Icon Name="x" /></button>
                 </div>
                 <video controls autoplay src="@MediaUrl(selectedVideo.FilePath)"></video>
             </div>
@@ -655,7 +656,7 @@ else
     // Editing shows the stored name as typed. View mode capitalizes the family name when that setting is on.
     private string DisplayName => person is null ? string.Empty : PersonDisplay.Name(person, editing: Editing);
 
-    private string? NicknameLine => string.IsNullOrWhiteSpace(person?.Nickname) ? null : $"Known as {person.Nickname}";
+    private string? NicknameLine => string.IsNullOrWhiteSpace(person?.Nickname) ? null : T[KinnectStrings.Profile.KnownAs, person.Nickname].Value;
 
     private IEnumerable<(string Type, string Label)> EventTypeOptions
     {
@@ -682,7 +683,19 @@ else
     private List<DocumentDto> documents = [];
     private PhotoDto? selectedPhoto;
     private VideoDto? selectedVideo;
+    private static readonly string[] Tabs = ["About", "Posts", "Timeline", "Photos", "Videos", "Documents"];
     private string tab = "About";
+
+    private string TabLabel(string name) => name switch
+    {
+        "About" => T[KinnectStrings.Profile.About],
+        "Posts" => T[KinnectStrings.Profile.Posts],
+        "Timeline" => T[KinnectStrings.Profile.Timeline],
+        "Photos" => T[KinnectStrings.Common.Photos],
+        "Videos" => T[KinnectStrings.Common.Videos],
+        "Documents" => T[KinnectStrings.Common.Documents],
+        _ => name,
+    };
     private string postText = string.Empty;
     private string mediaTitle = string.Empty;
     private string mediaDescription = string.Empty;
@@ -777,17 +790,17 @@ else
 
     private Dictionary<string, string?> PhotoFields => new()
     {
-        ["title"] = string.IsNullOrWhiteSpace(mediaTitle) ? "Photo" : mediaTitle,
+        ["title"] = string.IsNullOrWhiteSpace(mediaTitle) ? T[KinnectStrings.Common.Photo] : mediaTitle,
     };
 
     private Dictionary<string, string?> VideoFields => new()
     {
-        ["title"] = string.IsNullOrWhiteSpace(mediaTitle) ? "Video" : mediaTitle,
+        ["title"] = string.IsNullOrWhiteSpace(mediaTitle) ? T[KinnectStrings.Common.Video] : mediaTitle,
     };
 
     private Dictionary<string, string?> DocumentFields => new()
     {
-        ["title"] = string.IsNullOrWhiteSpace(mediaTitle) ? "Document" : mediaTitle,
+        ["title"] = string.IsNullOrWhiteSpace(mediaTitle) ? T[KinnectStrings.Common.Document] : mediaTitle,
         ["description"] = mediaDescription,
         ["tags"] = mediaTags,
     };
@@ -805,7 +818,7 @@ else
 
     private IReadOnlyList<MapPinDto> EventPins =>
         eventForm.Latitude is double lat && eventForm.Longitude is double lng
-            ? [new MapPinDto { Kind = MapPinKind.Event, Latitude = lat, Longitude = lng, FullName = eventForm.Place ?? "Event", Place = eventForm.Place }]
+            ? [new MapPinDto { Kind = MapPinKind.Event, Latitude = lat, Longitude = lng, FullName = eventForm.Place ?? T[KinnectStrings.Profile.Event], Place = eventForm.Place }]
             : [];
 
     private IReadOnlyList<MapPinDto> PhotoPins =>
@@ -833,10 +846,10 @@ else
                     rows.Add(new TimelineRow(
                         null,
                         PersonEventType.Engagement,
-                        "Engagement",
+                        PersonEventType.GetLabel(PersonEventType.Engagement),
                         DateText(engagementYear, spouse.EngagementMonth, spouse.EngagementDay),
                         null,
-                        $"To {spouse.FullName}",
+                        T[KinnectStrings.Profile.ToPerson, spouse.FullName],
                         SortKey(engagementYear, spouse.EngagementMonth, spouse.EngagementDay)));
                 }
 
@@ -845,10 +858,10 @@ else
                     rows.Add(new TimelineRow(
                         null,
                         PersonEventType.Marriage,
-                        "Marriage",
+                        PersonEventType.GetLabel(PersonEventType.Marriage),
                         DateText(marriageYear, spouse.MarriageMonth, spouse.MarriageDay),
                         null,
-                        $"To {spouse.FullName}",
+                        T[KinnectStrings.Profile.ToPerson, spouse.FullName],
                         SortKey(marriageYear, spouse.MarriageMonth, spouse.MarriageDay)));
                 }
 
@@ -857,10 +870,10 @@ else
                     rows.Add(new TimelineRow(
                         null,
                         PersonEventType.Divorce,
-                        "Divorce",
+                        PersonEventType.GetLabel(PersonEventType.Divorce),
                         DateText(divorceYear, spouse.DivorceMonth, spouse.DivorceDay),
                         null,
-                        $"From {spouse.FullName}",
+                        T[KinnectStrings.Profile.FromPerson, spouse.FullName],
                         SortKey(divorceYear, spouse.DivorceMonth, spouse.DivorceDay)));
                 }
             }
@@ -875,10 +888,10 @@ else
     /// the family tree. Who may see a set is chosen here, by an administrator or by the person themselves.
     /// </summary>
     private RenderFragment ParentsCard => @<div class="kinnect-card kinnect-stack kinnect-parents">
-        <h2>Parents</h2>
+        <h2>@T[KinnectStrings.Profile.Parents]</h2>
         @if (parentSetRows.Count == 0)
         {
-            <p class="kinnect-muted">No parents recorded.</p>
+            <p class="kinnect-muted">@T[KinnectStrings.Profile.NoParents]</p>
         }
         else
         {
@@ -889,7 +902,7 @@ else
                         <strong>@ParentSetTitle(set)</strong>
                         @if (set.IsPrimary && parentSetRows.Count > 1)
                         {
-                            <span class="nf-badge">Primary</span>
+                            <span class="nf-badge">@T[KinnectStrings.Profile.Primary]</span>
                         }
                         @if (set.Type != ParentageType.Birth && set.Year is not null)
                         {
@@ -906,7 +919,7 @@ else
                     @if (canChangeVisibility)
                     {
                         <label class="kinnect-muted">
-                            Who can see this
+                            @T[KinnectStrings.Profile.WhoCanSeeThis]
                             <select class="nf-select" value="@((int)set.Visibility)" @onchange="args => ChangeVisibilityAsync(set, args)">
                                 @foreach (var option in Enum.GetValues<LinkVisibility>())
                                 {
@@ -918,17 +931,17 @@ else
                 </div>
             }
         }
-        <a href="@($"tree?person={PersonId}")">Open in the family tree</a>
+        <a href="@($"tree?person={PersonId}")">@T[KinnectStrings.Profile.OpenInTree]</a>
     </div>;
 
-    private static string ParentSetTitle(ParentSetDto set) => set.Type switch
+    private string ParentSetTitle(ParentSetDto set) => set.Type switch
     {
-        ParentageType.Adopted => "Adoptive parents",
-        ParentageType.Foster => "Foster parents",
-        _ => "Birth parents",
+        ParentageType.Adopted => T[KinnectCoreStrings.Parentage.AdoptiveParents],
+        ParentageType.Foster => T[KinnectCoreStrings.Parentage.FosterParents],
+        _ => T[KinnectCoreStrings.Parentage.BirthParents],
     };
 
-    private string RelativeName(int personId) => relatives.FirstOrDefault(relative => relative.PersonId == personId)?.FullName ?? "Family member";
+    private string RelativeName(int personId) => relatives.FirstOrDefault(relative => relative.PersonId == personId)?.FullName ?? T[KinnectStrings.Profile.FamilyMember];
 
     /// <summary>Administrators and the person themselves choose who sees a set. The server checks it again.</summary>
     private bool canChangeVisibility => mine || Users.IsAdmin();
@@ -951,19 +964,19 @@ else
             Visibility = (LinkVisibility)value,
             MakePrimary = false,
         });
-        Notify(result, "Saved who can see these parents.");
+        Notify(result, T[KinnectStrings.Profile.VisibilitySaved]);
         parentSetRows = await ParentSets.GetForChildAsync(PersonId);
     }
 
     private RenderFragment SpouseRelationships => @<div class="kinnect-card kinnect-stack kinnect-spouse">
-        <h2>Spouse relationships</h2>
+        <h2>@T[KinnectStrings.Profile.SpouseRelationships]</h2>
         @if (Editing)
         {
-            <p class="kinnect-muted">Tick the boxes below to record engagement, marriage, or divorce details for each couple.</p>
+            <p class="kinnect-muted">@T[KinnectStrings.Profile.SpouseEditHint]</p>
         }
         @if (spouseForms.Count == 0)
         {
-            <p class="kinnect-muted">No spouse links recorded.</p>
+            <p class="kinnect-muted">@T[KinnectStrings.Profile.NoSpouseLinks]</p>
         }
         else if (Editing)
         {
@@ -972,24 +985,24 @@ else
                 <div class="kinnect-stack">
                     <a href="@($"people/{row.SpousePersonId}")"><strong>@row.FullName</strong></a>
                     <div class="kinnect-row">
-                        <label class="nf-check"><input type="checkbox" @bind="row.HasEngagement" /> Add engagement</label>
-                        <label class="nf-check"><input type="checkbox" @bind="row.HasMarriage" /> Add marriage</label>
-                        <label class="nf-check"><input type="checkbox" @bind="row.HasDivorce" /> Add divorce</label>
+                        <label class="nf-check"><input type="checkbox" @bind="row.HasEngagement" /> @T[KinnectStrings.Profile.AddEngagement]</label>
+                        <label class="nf-check"><input type="checkbox" @bind="row.HasMarriage" /> @T[KinnectStrings.Profile.AddMarriage]</label>
+                        <label class="nf-check"><input type="checkbox" @bind="row.HasDivorce" /> @T[KinnectStrings.Profile.AddDivorce]</label>
                     </div>
                     @if (row.HasEngagement)
                     {
-                        <div class="kinnect-muted">Engagement</div>
+                        <div class="kinnect-muted">@PersonEventType.GetLabel(PersonEventType.Engagement)</div>
                         <div class="kinnect-row">
-                            <input class="nf-input" placeholder="Year" @bind="row.EngagementYear" />
+                            <input class="nf-input" placeholder="@T[KinnectStrings.Common.Year]" @bind="row.EngagementYear" />
                             <select class="nf-select" @bind="row.EngagementMonth">
-                                <option value="">Month</option>
+                                <option value="">@T[KinnectStrings.Common.Month]</option>
                                 @for (int month = 1; month <= 12; month++)
                                 {
                                     <option value="@month">@month</option>
                                 }
                             </select>
                             <select class="nf-select" @bind="row.EngagementDay">
-                                <option value="">Day</option>
+                                <option value="">@T[KinnectStrings.Common.Day]</option>
                                 @for (int day = 1; day <= 31; day++)
                                 {
                                     <option value="@day">@day</option>
@@ -999,18 +1012,18 @@ else
                     }
                     @if (row.HasMarriage)
                     {
-                        <div class="kinnect-muted">Marriage</div>
+                        <div class="kinnect-muted">@PersonEventType.GetLabel(PersonEventType.Marriage)</div>
                         <div class="kinnect-row">
-                            <input class="nf-input" placeholder="Year" @bind="row.MarriageYear" />
+                            <input class="nf-input" placeholder="@T[KinnectStrings.Common.Year]" @bind="row.MarriageYear" />
                             <select class="nf-select" @bind="row.MarriageMonth">
-                                <option value="">Month</option>
+                                <option value="">@T[KinnectStrings.Common.Month]</option>
                                 @for (int month = 1; month <= 12; month++)
                                 {
                                     <option value="@month">@month</option>
                                 }
                             </select>
                             <select class="nf-select" @bind="row.MarriageDay">
-                                <option value="">Day</option>
+                                <option value="">@T[KinnectStrings.Common.Day]</option>
                                 @for (int day = 1; day <= 31; day++)
                                 {
                                     <option value="@day">@day</option>
@@ -1020,18 +1033,18 @@ else
                     }
                     @if (row.HasDivorce)
                     {
-                        <div class="kinnect-muted">Divorce</div>
+                        <div class="kinnect-muted">@PersonEventType.GetLabel(PersonEventType.Divorce)</div>
                         <div class="kinnect-row">
-                            <input class="nf-input" placeholder="Year" @bind="row.DivorceYear" />
+                            <input class="nf-input" placeholder="@T[KinnectStrings.Common.Year]" @bind="row.DivorceYear" />
                             <select class="nf-select" @bind="row.DivorceMonth">
-                                <option value="">Month</option>
+                                <option value="">@T[KinnectStrings.Common.Month]</option>
                                 @for (int month = 1; month <= 12; month++)
                                 {
                                     <option value="@month">@month</option>
                                 }
                             </select>
                             <select class="nf-select" @bind="row.DivorceDay">
-                                <option value="">Day</option>
+                                <option value="">@T[KinnectStrings.Common.Day]</option>
                                 @for (int day = 1; day <= 31; day++)
                                 {
                                     <option value="@day">@day</option>
@@ -1039,7 +1052,7 @@ else
                             </select>
                         </div>
                     }
-                    <button type="button" class="nf-button" @onclick="() => SaveSpouseAsync(row)">Save dates</button>
+                    <button type="button" class="nf-button" @onclick="() => SaveSpouseAsync(row)">@T[KinnectStrings.Profile.SaveDates]</button>
                 </div>
             }
         }
@@ -1051,15 +1064,15 @@ else
                     <a href="@($"people/{spouse.SpousePersonId}")"><strong>@spouse.FullName</strong></a>
                     @if (spouse.HasEngagement)
                     {
-                        <div class="kinnect-event-line"><Icon Name="heart" Size="14" /> Engaged: @DateText(spouse.EngagementYear, spouse.EngagementMonth, spouse.EngagementDay)</div>
+                        <div class="kinnect-event-line"><Icon Name="heart" Size="14" /> @T[KinnectStrings.Profile.Engaged, DateText(spouse.EngagementYear, spouse.EngagementMonth, spouse.EngagementDay)]</div>
                     }
                     @if (spouse.HasMarriage)
                     {
-                        <div class="kinnect-event-line"><Icon Name="heart" Size="14" /> Married: @DateText(spouse.MarriageYear, spouse.MarriageMonth, spouse.MarriageDay)</div>
+                        <div class="kinnect-event-line"><Icon Name="heart" Size="14" /> @T[KinnectStrings.Profile.Married, DateText(spouse.MarriageYear, spouse.MarriageMonth, spouse.MarriageDay)]</div>
                     }
                     @if (spouse.HasDivorce)
                     {
-                        <div class="kinnect-event-line"><Icon Name="x-circle" Size="14" /> Divorced: @DateText(spouse.DivorceYear, spouse.DivorceMonth, spouse.DivorceDay)</div>
+                        <div class="kinnect-event-line"><Icon Name="x-circle" Size="14" /> @T[KinnectStrings.Profile.Divorced, DateText(spouse.DivorceYear, spouse.DivorceMonth, spouse.DivorceDay)]</div>
                     }
                 </div>
             }
@@ -1337,7 +1350,7 @@ else
         };
 
         var result = await Photos.UpdateAsync(editingPhoto.Id, request, userId, Users.IsAdmin());
-        Notify(result, "Photo saved.");
+        Notify(result, T[KinnectStrings.Profile.PhotoSaved]);
         if (result.IsSuccess)
         {
             drawer = DrawerKind.None;
@@ -1368,7 +1381,7 @@ else
         };
 
         var result = await Videos.UpdateAsync(editingVideo.Id, request, userId, Users.IsAdmin());
-        Notify(result, "Video saved.");
+        Notify(result, T[KinnectStrings.Profile.VideoSaved]);
         if (result.IsSuccess)
         {
             drawer = DrawerKind.None;
@@ -1397,7 +1410,7 @@ else
         };
 
         var result = await Documents.UpdateAsync(editingDocument.Id, request, userId, Users.IsAdmin());
-        Notify(result, "Document saved.");
+        Notify(result, T[KinnectStrings.Profile.DocumentSaved]);
         if (result.IsSuccess)
         {
             drawer = DrawerKind.None;
@@ -1417,7 +1430,7 @@ else
     private async Task OnPictureUploaded()
     {
         await ReloadAsync();
-        Toasts.Success("Picture saved.");
+        Toasts.Success(T[KinnectStrings.Profile.PictureSaved]);
     }
 
     private async Task ReloadAsync()
@@ -1516,7 +1529,7 @@ else
 
         var result = await People.UpdateSpouseRelationshipAsync(
             PersonId, row.SpousePersonId, request, userId, Users.IsAdmin(), Users.IsAdmin() || Users.IsEditor());
-        Notify(result, "Spouse dates saved.");
+        Notify(result, T[KinnectStrings.Profile.SpouseDatesSaved]);
         if (result.IsSuccess)
         {
             var spouseResult = await People.GetSpousesForPersonAsync(PersonId);
@@ -1525,8 +1538,8 @@ else
         }
     }
 
-    private static string DateText(short? year, byte? month, byte? day) =>
-        year is null ? "Date unknown" : month is not null && day is not null ? $"{year:D4}-{month:D2}-{day:D2}" : $"{year:D4}";
+    private string DateText(short? year, byte? month, byte? day) =>
+        year is null ? T[KinnectStrings.Common.DateUnknown] : month is not null && day is not null ? $"{year:D4}-{month:D2}-{day:D2}" : $"{year:D4}";
 
     private static int SortKey(short? year, byte? month, byte? day) =>
         ((year ?? 9999) * 10000) + ((month ?? 0) * 100) + (day ?? 0);
@@ -1534,19 +1547,19 @@ else
     private sealed record TimelineRow(int? EventId, string EventType, string Label, string? DateDisplay, string? Place, string? Description, int Sort);
 
     private RenderFragment CardMenu(string key, Action edit, Action? annotate, Func<Task> delete, bool includeAnnotate) => @<div class="kinnect-card-menu @(cardMenu == key ? "is-open" : null)">
-        <button type="button" class="kinnect-card-menu-toggle" title="Actions" aria-label="Actions" @onclick="() => cardMenu = cardMenu == key ? null : key" @onclick:stopPropagation="true">
+        <button type="button" class="kinnect-card-menu-toggle" title="@T[KinnectStrings.Common.Actions]" aria-label="@T[KinnectStrings.Common.Actions]" @onclick="() => cardMenu = cardMenu == key ? null : key" @onclick:stopPropagation="true">
             <Icon Name="dots" Size="16" />
         </button>
         @if (cardMenu == key)
         {
             <div class="nf-menu-scrim" @onclick="() => cardMenu = null"></div>
             <div class="nf-menu-list" role="menu">
-                <button type="button" class="nf-menu-item" role="menuitem" @onclick="() => { cardMenu = null; edit(); }"><Icon Name="edit" Size="16" /> Edit</button>
+                <button type="button" class="nf-menu-item" role="menuitem" @onclick="() => { cardMenu = null; edit(); }"><Icon Name="edit" Size="16" /> @T[KinnectStrings.Common.Edit]</button>
                 @if (includeAnnotate && annotate is not null)
                 {
-                    <button type="button" class="nf-menu-item" role="menuitem" @onclick="() => { cardMenu = null; annotate(); }"><Icon Name="edit" Size="16" /> Annotate</button>
+                    <button type="button" class="nf-menu-item" role="menuitem" @onclick="() => { cardMenu = null; annotate(); }"><Icon Name="edit" Size="16" /> @T[KinnectStrings.Profile.Annotate]</button>
                 }
-                <button type="button" class="nf-menu-item" role="menuitem" @onclick="async () => { cardMenu = null; await delete(); }"><Icon Name="trash" Size="16" /> Delete</button>
+                <button type="button" class="nf-menu-item" role="menuitem" @onclick="async () => { cardMenu = null; await delete(); }"><Icon Name="trash" Size="16" /> @T[KinnectStrings.Common.Delete]</button>
             </div>
         }
     </div>;
@@ -1611,9 +1624,9 @@ else
 
         string familyName = form.FamilyName.Trim();
         string message = value
-            ? $"Also show the family name first for direct ancestors and descendants with family name, '{familyName}'?"
-            : $"Also show the given names first for direct ancestors and descendants with family name, '{familyName}'?";
-        applyNameOrderToRelatives = await Dialogs.ConfirmAsync("Apply to relatives?", message, "Apply to relatives");
+            ? T[KinnectStrings.Profile.ApplyFamilyNameFirst, familyName]
+            : T[KinnectStrings.Profile.ApplyGivenNamesFirst, familyName];
+        applyNameOrderToRelatives = await Dialogs.ConfirmAsync(T[KinnectStrings.Profile.ApplyToRelativesConfirm], message, T[KinnectStrings.Profile.ApplyToRelatives]);
     }
 
     private async Task SaveAsync()
@@ -1626,7 +1639,7 @@ else
 
         form.ApplyFamilyNameOrderToLine = applyNameOrderToRelatives;
         var result = await People.UpdateAsync(PersonId, form, userId, Users.IsAdmin(), Users.IsAdmin() || Users.IsEditor());
-        Notify(result, "Saved.");
+        Notify(result, T[KinnectStrings.Profile.Saved]);
         if (result.IsSuccess)
         {
             Nav.NavigateTo($"/people/{PersonId}");
@@ -1705,7 +1718,7 @@ else
         if (editingEventId is int eventId)
         {
             var result = await Events.UpdateAsync(eventId, eventForm);
-            Notify(result, "Event saved.");
+            Notify(result, T[KinnectStrings.Profile.EventSaved]);
             if (result.IsSuccess)
             {
                 CancelEditEvent();
@@ -1716,7 +1729,7 @@ else
         }
 
         var created = await Events.CreateAsync(PersonId, eventForm);
-        Notify(created, "Event added.");
+        Notify(created, T[KinnectStrings.Profile.EventAdded]);
         if (created.IsSuccess)
         {
             CancelEditEvent();
@@ -1726,7 +1739,7 @@ else
 
     private async Task DeletePhotoAsync(PhotoDto photo)
     {
-        if (!await Js.InvokeAsync<bool>("confirm", $"Delete {photo.Title}?"))
+        if (!await Js.InvokeAsync<bool>("confirm", T[KinnectStrings.Profile.DeleteNamed, photo.Title].Value))
         {
             return;
         }
@@ -1738,7 +1751,7 @@ else
         }
 
         var result = await Photos.DeleteAsync(photo.Id, userId, Users.IsAdmin());
-        Notify(result, "Photo deleted.");
+        Notify(result, T[KinnectStrings.Profile.PhotoDeleted]);
         if (result.IsSuccess)
         {
             if (selectedPhoto?.Id == photo.Id)
@@ -1752,7 +1765,7 @@ else
 
     private async Task DeleteVideoAsync(VideoDto video)
     {
-        if (!await Js.InvokeAsync<bool>("confirm", $"Delete {video.Title}?"))
+        if (!await Js.InvokeAsync<bool>("confirm", T[KinnectStrings.Profile.DeleteNamed, video.Title].Value))
         {
             return;
         }
@@ -1770,7 +1783,7 @@ else
         }
 
         var result = await Videos.DeleteAsync(video.Id, userId, Users.IsAdmin());
-        Notify(result, "Video deleted.");
+        Notify(result, T[KinnectStrings.Profile.VideoDeleted]);
         if (result.IsSuccess)
         {
             if (selectedVideo?.Id == video.Id)
@@ -1784,7 +1797,7 @@ else
 
     private async Task DeleteDocumentAsync(DocumentDto document)
     {
-        if (!await Js.InvokeAsync<bool>("confirm", $"Delete {document.Title}?"))
+        if (!await Js.InvokeAsync<bool>("confirm", T[KinnectStrings.Profile.DeleteNamed, document.Title].Value))
         {
             return;
         }
@@ -1796,7 +1809,7 @@ else
         }
 
         var result = await Documents.DeleteAsync(document.Id, userId, Users.IsAdmin());
-        Notify(result, "Document deleted.");
+        Notify(result, T[KinnectStrings.Profile.DocumentDeleted]);
         if (result.IsSuccess)
         {
             await ReloadAsync();
@@ -1916,14 +1929,14 @@ else
     private async Task DeleteEventAsync(int eventId)
     {
         var item = events.FirstOrDefault(evt => evt.Id == eventId);
-        string label = item?.EventTypeLabel ?? "this event";
-        if (!await Js.InvokeAsync<bool>("confirm", $"Delete {label}?"))
+        string label = item?.EventTypeLabel ?? T[KinnectStrings.Profile.ThisEvent];
+        if (!await Js.InvokeAsync<bool>("confirm", T[KinnectStrings.Profile.DeleteNamed, label].Value))
         {
             return;
         }
 
         var result = await Events.DeleteAsync(eventId);
-        Notify(result, "Event deleted.");
+        Notify(result, T[KinnectStrings.Profile.EventDeleted]);
         if (result.Status != Ardalis.Result.ResultStatus.Ok)
         {
             return;
@@ -1960,11 +1973,11 @@ else
 
         if (copied.Value == 0)
         {
-            Toasts.Info("Those relatives already have this event.");
+            Toasts.Info(T[KinnectStrings.Profile.RelativesAlreadyHaveEvent]);
             return true;
         }
 
-        Toasts.Success(copied.Value == 1 ? "Copied to 1 relative." : $"Copied to {copied.Value} relatives.");
+        Toasts.Success(copied.Value == 1 ? T[KinnectStrings.Profile.CopiedToOne] : T[KinnectStrings.Profile.CopiedToMany, copied.Value]);
         return true;
     }
 
@@ -2012,12 +2025,12 @@ else
     {
         if (string.IsNullOrEmpty(selectedAccountId))
         {
-            Toasts.Error("Select a user to link.");
+            Toasts.Error(T[KinnectStrings.Profile.SelectUserToLink]);
             return;
         }
 
         var result = await People.LinkUserAccountAsync(PersonId, selectedAccountId);
-        Notify(result, "Account linked.");
+        Notify(result, T[KinnectStrings.Profile.AccountLinked]);
         if (result.IsSuccess)
         {
             await ReloadAsync();
@@ -2028,7 +2041,7 @@ else
     {
         bool unlinkingSelf = person?.UserId is not null && person.UserId == Users.GetCurrentUserId();
         var result = await People.UnlinkUserAccountAsync(PersonId, Users.GetCurrentUserId());
-        Notify(result, unlinkingSelf ? "Account unlinked. Choose the right person." : "Account unlinked and locked.");
+        Notify(result, unlinkingSelf ? T[KinnectStrings.Profile.UnlinkedChoosePerson] : T[KinnectStrings.Profile.UnlinkedAndLocked]);
         if (result.IsSuccess && unlinkingSelf)
         {
             Nav.NavigateTo("/onboarding");

@@ -4,21 +4,22 @@
 
 @inject IPersonBackupService Backups
 @inject ToastService Toasts
+@inject IStringLocalizer T
 
-<PageTitle>Person backups</PageTitle>
-<PageHeader Title="Person backups">
+<PageTitle>@T[KinnectStrings.AdminBackups.Title]</PageTitle>
+<PageHeader Title="@T[KinnectStrings.AdminBackups.Title]">
     <Actions>
-        <button class="nf-button nf-button-primary" type="button" @onclick="ExportAsync">Back up now</button>
+        <button class="nf-button nf-button-primary" type="button" @onclick="ExportAsync">@T[KinnectStrings.AdminBackups.BackUpNow]</button>
     </Actions>
 </PageHeader>
 
 @if (files is null)
 {
-    <p>Loading…</p>
+    <p>@T[KinnectStrings.Common.Loading]</p>
 }
 else if (files.Count == 0)
 {
-    <EmptyState Title="No backups yet" Description="The weekly job writes one here, or you can take one now." />
+    <EmptyState Title="@T[KinnectStrings.AdminBackups.EmptyTitle]" Description="@T[KinnectStrings.AdminBackups.EmptyDescription]" />
 }
 else
 {
@@ -28,8 +29,8 @@ else
             <li>
                 <span>@file.FileName <small class="kinnect-muted">@file.CreatedUtc.ToLocalTime().ToString("g")</small></span>
                 <span class="kinnect-row">
-                    <button class="nf-button nf-button-sm nf-button-danger" type="button" @onclick="() => RestoreAsync(file.FileName)">Restore</button>
-                    <button class="nf-button nf-button-sm" type="button" @onclick="() => DeleteAsync(file.FileName)">Delete</button>
+                    <button class="nf-button nf-button-sm nf-button-danger" type="button" @onclick="() => RestoreAsync(file.FileName)">@T[KinnectStrings.AdminBackups.Restore]</button>
+                    <button class="nf-button nf-button-sm" type="button" @onclick="() => DeleteAsync(file.FileName)">@T[KinnectStrings.Common.Delete]</button>
                 </span>
             </li>
         }
@@ -54,7 +55,7 @@ else
     private async Task ExportAsync()
     {
         await Backups.ExportToNewFileAsync();
-        Toasts.Success("Backup written.");
+        Toasts.Success(T[KinnectStrings.AdminBackups.Written]);
         await LoadAsync();
     }
 
@@ -63,7 +64,7 @@ else
         var result = await Backups.RestoreFromFileAsync(fileName);
         if (result.IsSuccess)
         {
-            Toasts.Success("Restored.");
+            Toasts.Success(T[KinnectStrings.AdminBackups.Restored]);
         }
         else
         {
@@ -76,7 +77,7 @@ else
         var result = await Backups.DeleteAsync(fileName);
         if (result.IsSuccess)
         {
-            Toasts.Success("Backup deleted.");
+            Toasts.Success(T[KinnectStrings.AdminBackups.Deleted]);
             await LoadAsync();
         }
         else

@@ -63,7 +63,7 @@ public class VideoService(
 
         if (video is null)
         {
-            return Result.NotFound("Video not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Video.NotFound));
         }
 
         if (!CanEditVideo(video.UploadedBy, currentUserId, isAdmin))
@@ -74,7 +74,7 @@ public class VideoService(
         if (!await fileStorage.DeleteFileAsync(video.FilePath))
         {
             logger.LogWarning("Left video {VideoId} in place because {Path} is still open", video.Id, video.FilePath);
-            return Result.Error("The video file is still open in another program, so it could not be removed.");
+            return Result.Error(KinnectText.Text(KinnectServicesStrings.Video.FileOpen));
         }
 
         if (!string.IsNullOrWhiteSpace(video.ThumbnailPath))
@@ -99,7 +99,7 @@ public class VideoService(
 
         if (video is null)
         {
-            return Result.NotFound("Video not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Video.NotFound));
         }
 
         var dto = video.ToDto();
@@ -135,7 +135,7 @@ public class VideoService(
 
         if (video is null)
         {
-            return Result.NotFound("Video not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Video.NotFound));
         }
 
         if (!CanEditVideo(video.UploadedBy, currentUserId, isAdmin))
@@ -174,7 +174,7 @@ public class VideoService(
         bool videoExists = await videoRepository.ExistsAsync(x => x.Id == id);
         if (!videoExists)
         {
-            return Result.NotFound("Video not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Video.NotFound));
         }
 
         await SyncTagsAsync(id, tags);

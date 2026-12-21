@@ -3,9 +3,16 @@ using Heroicsoft.NetForge.Abstractions.Navigation;
 
 namespace Kinnect.Infrastructure;
 
-public sealed class KinnectNavigation(IUserContextService userContext) : IShellNavigation
+public sealed class KinnectNavigation(IUserContextService userContext, IStringLocalizer localizer) : IShellNavigation
 {
     public string? SearchUrlFormat => "/people?q={0}";
+
+    public string? SearchPlaceholder => localizer[KinnectStrings.Shell.SearchPeople];
+
+    public IReadOnlyList<ForgeNavItem>? UserMenuItems =>
+    [
+        new ForgeNavItem { Title = localizer[KinnectStrings.Shell.MyProfile], Href = "/me", Icon = "bi-person" },
+    ];
 
     public Task<IReadOnlyList<ForgeNavSection>> GetSectionsAsync(CancellationToken cancellationToken = default)
     {
@@ -16,12 +23,12 @@ public sealed class KinnectNavigation(IUserContextService userContext) : IShellN
             {
                 Items =
                 [
-                    new ForgeNavItem { Title = "Home", Href = "/", Icon = "bi-house", MatchAll = true },
-                    new ForgeNavItem { Title = "Family tree", Href = "/tree", Icon = "bi-diagram-3" },
-                    new ForgeNavItem { Title = "Map", Href = "/map", Icon = "bi-geo-alt" },
+                    new ForgeNavItem { Title = localizer[KinnectStrings.Shell.Home], Href = "/", Icon = "bi-house", MatchAll = true },
+                    new ForgeNavItem { Title = localizer[KinnectStrings.Shell.FamilyTree], Href = "/tree", Icon = "bi-diagram-3" },
+                    new ForgeNavItem { Title = localizer[KinnectStrings.Shell.Map], Href = "/map", Icon = "bi-geo-alt" },
                     new ForgeNavItem
                     {
-                        Title = "Messages",
+                        Title = localizer[KinnectStrings.Shell.Messages],
                         Href = "/messages",
                         Icon = "bi-chat",
                         BadgeComponent = typeof(ChatUnreadBadge),
@@ -33,7 +40,7 @@ public sealed class KinnectNavigation(IUserContextService userContext) : IShellN
                             ["TrackPresence"] = true,
                         },
                     },
-                    new ForgeNavItem { Title = "My profile", Href = "/me", Icon = "bi-person" },
+                    new ForgeNavItem { Title = localizer[KinnectStrings.Shell.MyProfile], Href = "/me", Icon = "bi-person" },
                 ],
             },
         };
@@ -42,17 +49,17 @@ public sealed class KinnectNavigation(IUserContextService userContext) : IShellN
         {
             var adminItems = new List<ForgeNavItem>
             {
-                new() { Title = "Person backups", Href = "/admin/backups", Icon = "bi-archive" },
-                new() { Title = "Settings", Href = "/admin/settings", Icon = "bi-gear" },
-                new() { Title = "Logs", Href = "/logvue", Icon = "bi-journal-text" },
-                new() { Title = "Jobs", Href = "/hangfire", Icon = "bi-clock-history", External = true }
+                new() { Title = localizer[KinnectStrings.Shell.PersonBackups], Href = "/admin/backups", Icon = "bi-archive" },
+                new() { Title = localizer[KinnectStrings.Shell.Settings], Href = "/admin/settings", Icon = "bi-gear" },
+                new() { Title = localizer[KinnectStrings.Shell.Logs], Href = "/logvue", Icon = "bi-journal-text" },
+                new() { Title = localizer[KinnectStrings.Shell.Jobs], Href = "/hangfire", Icon = "bi-clock-history", External = true }
             };
             if (!Constants.UseKeyCloak)
             {
-                adminItems.Insert(0, new ForgeNavItem { Title = "Users", Href = "/admin/users", Icon = "bi-people" });
+                adminItems.Insert(0, new ForgeNavItem { Title = localizer[KinnectStrings.Shell.Users], Href = "/admin/users", Icon = "bi-people" });
             }
 
-            sections.Add(new ForgeNavSection { Heading = "Admin", Roles = Constants.Roles.Administrator, Items = adminItems });
+            sections.Add(new ForgeNavSection { Heading = localizer[KinnectStrings.Shell.Admin], Roles = Constants.Roles.Administrator, Items = adminItems });
         }
 
         return Task.FromResult<IReadOnlyList<ForgeNavSection>>(sections);

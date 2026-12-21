@@ -1,4 +1,6 @@
-<ForgeHostPage Title="Kinnect" AppStylesheet="@Assets["css/site.css"]">
+@using System.Globalization
+
+<ForgeHostPage Title="Kinnect" Language="@DocumentLanguage" Dir="@DocumentDirection" AppStylesheet="@Assets["css/site.css"]">
     <AdditionalHead>
         <link rel="stylesheet" href="@Assets["_content/MyWebTree.Components/mywebtree.css"]" />
         <link rel="stylesheet" href="@Assets["_content/EasyChatz.Components/easychatz.css"]" />
@@ -9,3 +11,17 @@
         <Routes @rendermode="InteractiveServer" />
     </ChildContent>
 </ForgeHostPage>
+
+@code {
+    private static string DocumentLanguage
+    {
+        get
+        {
+            string name = CultureInfo.CurrentUICulture.Name;
+            return string.IsNullOrEmpty(name) ? "en" : name;
+        }
+    }
+
+    private static string DocumentDirection =>
+        CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr";
+}

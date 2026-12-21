@@ -3,17 +3,18 @@
 
 @using MyWebTree.Models
 @inject IPersonService PeopleService
+@inject IStringLocalizer T
 
-<PageTitle>People</PageTitle>
-<PageHeader Title="People" />
+<PageTitle>@T[KinnectStrings.People.Title]</PageTitle>
+<PageHeader Title="@T[KinnectStrings.People.Title]" />
 
 @if (matches is null)
 {
-    <p>Searching…</p>
+    <p>@T[KinnectStrings.People.Searching]</p>
 }
 else if (matches.Count == 0)
 {
-    <EmptyState Title="No one matches" Description="Try a different name." />
+    <EmptyState Title="@T[KinnectStrings.People.NoOneMatches]" Description="@T[KinnectStrings.People.TryDifferentName]" />
 }
 else
 {
@@ -24,7 +25,7 @@ else
                 <a href="@($"people/{person.Id}")">@PersonDisplay.Name(person)</a>
                 @if (person.IsDeceased)
                 {
-                    <span class="kinnect-muted"> · deceased</span>
+                    <span class="kinnect-muted"> · @T[KinnectStrings.People.Deceased]</span>
                 }
             </li>
         }

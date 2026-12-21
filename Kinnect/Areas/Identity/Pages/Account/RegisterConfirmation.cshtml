@@ -1,14 +1,11 @@
 @page
 @model RegisterConfirmationModel
+@inject IStringLocalizer T
 @{
-    ViewData["Title"] = "Registration submitted";
+    ViewData["Title"] = T[KinnectStrings.Identity.RegistrationSubmitted].Value;
     Layout = "/Areas/Identity/Pages/Account/_Layout.cshtml";
 }
 
-<h1>Registration submitted</h1>
-<p class="nf-hint">
-    Your account has been created and is pending admin approval.
-    An administrator will review your request and link your account to a family member record.
-    You will be able to log in once your account is approved.
-</p>
-<a href="/auth/login" class="nf-button nf-button-primary nf-button-block">Go to login</a>
+<h1>@T[KinnectStrings.Identity.RegistrationSubmitted]</h1>
+<p class="nf-hint">@T[KinnectStrings.Identity.RegistrationBody]</p>
+<a href="/auth/login" class="nf-button nf-button-primary nf-button-block">@T[KinnectStrings.Identity.GoToLogin]</a>

@@ -10,6 +10,8 @@ using Kinnect.Data;
 using Kinnect.Infrastructure;
 using Kinnect.Services.Jobs;
 using Kinnect.Services.Mapping;
+using Localize;
+using Localize.Components;
 using LogVue;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
@@ -46,6 +48,8 @@ Constants.SetUseKeyCloak(useKeycloak);
 builder.Services
     .AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddLocalize(isLibrary: true);
+builder.Services.AddLocalizeLanguageSwitch();
 
 builder.Services.AddControllers();
 builder.Services.AddRazorPages();
@@ -100,6 +104,7 @@ builder.Host.ConfigureContainer<ContainerBuilder>(containerBuilder =>
 });
 
 var app = builder.Build();
+LocalizeRuntime.Services = app.Services;
 
 if (useKeycloak)
 {
@@ -144,6 +149,7 @@ app.UseStaticFiles();
 }
 
 app.UseRouting();
+app.UseLocalize();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
@@ -177,6 +183,7 @@ RecurringJob.AddOrUpdate<UnreadMessageEmailJob>(
     Cron.Hourly());
 
 app.MapStaticAssets();
+app.MapLocalizeCulture();
 
 app.MapNetForgeAssets();
 app.MapEasyChatzApi().RequireAuthorization();

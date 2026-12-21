@@ -1,3 +1,5 @@
+using Kinnect.Localization;
+
 namespace Kinnect.Enums;
 
 /// <summary>
@@ -18,12 +20,12 @@ public static class ContactTypes
 {
     public static string Label(ContactType type) => type switch
     {
-        ContactType.Email => "Email",
-        ContactType.Phone => "Phone",
-        ContactType.Mobile => "Mobile",
-        ContactType.Fax => "Fax",
-        ContactType.Website => "Website",
-        ContactType.Address => "Address",
+        ContactType.Email => KinnectText.Text(KinnectCoreStrings.Contact.Email),
+        ContactType.Phone => KinnectText.Text(KinnectCoreStrings.Contact.Phone),
+        ContactType.Mobile => KinnectText.Text(KinnectCoreStrings.Contact.Mobile),
+        ContactType.Fax => KinnectText.Text(KinnectCoreStrings.Contact.Fax),
+        ContactType.Website => KinnectText.Text(KinnectCoreStrings.Contact.Website),
+        ContactType.Address => KinnectText.Text(KinnectCoreStrings.Contact.Address),
         _ => type.ToString(),
     };
 

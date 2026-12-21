@@ -54,7 +54,7 @@ public class DocumentService(
 
         if (document is null)
         {
-            return Result.NotFound("Document not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Document.NotFound));
         }
 
         if (!CanEdit(document.UploadedBy, currentUserId, isAdmin))
@@ -76,7 +76,7 @@ public class DocumentService(
 
         if (document is null)
         {
-            return Result.NotFound("Document not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Document.NotFound));
         }
 
         if (!CanEdit(document.UploadedBy, currentUserId, isAdmin))
@@ -106,7 +106,7 @@ public class DocumentService(
                 .Include(d => d.DocumentTags).ThenInclude(dt => dt.Tag)
         });
 
-        return document is null ? (Result<DocumentDto>)Result.NotFound("Document not found.") : Result.Success(document.ToDto());
+        return document is null ? (Result<DocumentDto>)Result.NotFound(KinnectText.Text(KinnectServicesStrings.Document.NotFound)) : Result.Success(document.ToDto());
     }
 
     public async Task<Result<IEnumerable<DocumentDto>>> GetByPersonAsync(int personId)
@@ -128,7 +128,7 @@ public class DocumentService(
         var document = await documentRepository.FindOneAsync(id);
         if (document is null)
         {
-            return Result.NotFound("Document not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Document.NotFound));
         }
 
         await SyncTagsAsync(id, tags);

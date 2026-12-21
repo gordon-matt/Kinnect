@@ -9,24 +9,25 @@
 @inject IUserContextService Users
 @inject NavigationManager Nav
 @inject ToastService Toasts
+@inject IStringLocalizer T
 
-<PageTitle>Welcome</PageTitle>
-<PageHeader Title="Welcome to Kinnect" />
+<PageTitle>@T[KinnectStrings.Onboarding.Title]</PageTitle>
+<PageHeader Title="@T[KinnectStrings.Onboarding.Welcome]" />
 
 <div class="kinnect-columns-2">
     @if (!importedTree)
     {
         <div>
             <div class="kinnect-card kinnect-stack">
-                <h2>This is me</h2>
-                <input class="nf-input" @bind="givenNames" placeholder="Given names" />
-                <input class="nf-input" @bind="familyName" placeholder="Family name" />
-                <div class="kinnect-switch" role="group" aria-label="Sex">
-                    <button type="button" class="@(isMale == true ? "is-active" : null)" aria-pressed="@(isMale == true)" @onclick="() => isMale = true">Male</button>
-                    <button type="button" class="@(isMale == false ? "is-active" : null)" aria-pressed="@(isMale == false)" @onclick="() => isMale = false">Female</button>
-                    <button type="button" class="@(isMale is null ? "is-active" : null)" aria-pressed="@(isMale is null)" @onclick="() => isMale = null">Unknown</button>
+                <h2>@T[KinnectStrings.Onboarding.ThisIsMe]</h2>
+                <input class="nf-input" @bind="givenNames" placeholder="@T[KinnectStrings.Common.GivenNames]" />
+                <input class="nf-input" @bind="familyName" placeholder="@T[KinnectStrings.Common.FamilyName]" />
+                <div class="kinnect-switch" role="group" aria-label="@T[KinnectStrings.Common.Sex]">
+                    <button type="button" class="@(isMale == true ? "is-active" : null)" aria-pressed="@(isMale == true)" @onclick="() => isMale = true">@T[KinnectStrings.Common.Male]</button>
+                    <button type="button" class="@(isMale == false ? "is-active" : null)" aria-pressed="@(isMale == false)" @onclick="() => isMale = false">@T[KinnectStrings.Common.Female]</button>
+                    <button type="button" class="@(isMale is null ? "is-active" : null)" aria-pressed="@(isMale is null)" @onclick="() => isMale = null">@T[KinnectStrings.Common.Unknown]</button>
                 </div>
-                <button class="nf-button nf-button-primary" type="button" @onclick="CreateAsync">Create my profile</button>
+                <button class="nf-button nf-button-primary" type="button" @onclick="CreateAsync">@T[KinnectStrings.Onboarding.CreateProfile]</button>
             </div>
         </div>
     }
@@ -34,12 +35,12 @@
     {
         <div>
             <div class="kinnect-card kinnect-stack">
-                <h2>@(importedTree ? "Which person are you?" : "I am already in the tree")</h2>
+                <h2>@(importedTree ? T[KinnectStrings.Onboarding.WhichPerson] : T[KinnectStrings.Onboarding.AlreadyInTree])</h2>
                 @if (importedTree)
                 {
-                    <p class="kinnect-muted">This tree was imported, so your account has to be one of these people.</p>
+                    <p class="kinnect-muted">@T[KinnectStrings.Onboarding.ImportedMustChoose]</p>
                 }
-                <input class="nf-input" @bind="personFilter" @bind:event="oninput" placeholder="Search by name" />
+                <input class="nf-input" @bind="personFilter" @bind:event="oninput" placeholder="@T[KinnectStrings.Onboarding.SearchByName]" />
                 <ul class="kinnect-list">
                     @foreach (var person in FilteredPeople)
                     {
@@ -51,13 +52,13 @@
                                     <small class="kinnect-muted">@life</small>
                                 }
                             </span>
-                            <button class="nf-button nf-button-sm" type="button" @onclick="() => LinkAsync(person.Id)">This is me</button>
+                            <button class="nf-button nf-button-sm" type="button" @onclick="() => LinkAsync(person.Id)">@T[KinnectStrings.Onboarding.ThisIsMe]</button>
                         </li>
                     }
                 </ul>
                 @if (!FilteredPeople.Any())
                 {
-                    <p class="kinnect-muted">No one matches that search.</p>
+                    <p class="kinnect-muted">@T[KinnectStrings.Onboarding.NoOneMatches]</p>
                 }
             </div>
         </div>
@@ -66,10 +67,10 @@
     {
         <div>
             <div class="kinnect-card kinnect-stack">
-                <h2>Import a GEDCOM</h2>
-                <p class="kinnect-muted">Import your existing tree, then choose your name. This can only be done once.</p>
-                <p class="kinnect-muted">GEDCOM 5.5, 5.5.1, 5.5.5 and 7.0 can be a .ged or .gedcom file. A .zip or .gdz (GEDZIP) can include the photos next to it. GEDCOM X is accepted as JSON, XML, or a zip of the document and its media. A JSON or XML file on its own does not include the pictures. A .gdz file is a zip archive; rename it to .zip if you want to extract it yourself.</p>
-                <FileUpload Url="/api/gedcom/import" Accept=".ged,.gedcom,.zip,.gdz,.gedx,.json,.xml" Label="Import GEDCOM" UploadedWithResponse="OnImported" />
+                <h2>@T[KinnectStrings.Onboarding.ImportGedcom]</h2>
+                <p class="kinnect-muted">@T[KinnectStrings.Onboarding.ImportHint]</p>
+                <p class="kinnect-muted">@T[KinnectStrings.Onboarding.ImportFormats]</p>
+                <FileUpload Url="/api/gedcom/import" Accept=".ged,.gedcom,.zip,.gdz,.gedx,.json,.xml" Label="@T[KinnectStrings.Onboarding.ImportButton]" UploadedWithResponse="OnImported" />
             </div>
         </div>
     }
@@ -77,26 +78,26 @@
     {
         <div>
             <div class="kinnect-card kinnect-stack">
-                <h2>Import summary</h2>
+                <h2>@T[KinnectStrings.Onboarding.ImportSummary]</h2>
                 <ul class="kinnect-list">
-                    <li><span>People</span><span>@importResult.PeopleImported</span></li>
-                    <li><span>Events</span><span>@importResult.EventsImported</span></li>
-                    <li><span>Photos</span><span>@importResult.PhotosImported</span></li>
+                    <li><span>@T[KinnectStrings.Common.People]</span><span>@importResult.PeopleImported</span></li>
+                    <li><span>@T[KinnectStrings.Common.Events]</span><span>@importResult.EventsImported</span></li>
+                    <li><span>@T[KinnectStrings.Common.Photos]</span><span>@importResult.PhotosImported</span></li>
                     @if (importResult.DocumentsImported > 0)
                     {
-                        <li><span>Documents</span><span>@importResult.DocumentsImported</span></li>
+                        <li><span>@T[KinnectStrings.Common.Documents]</span><span>@importResult.DocumentsImported</span></li>
                     }
                     @if (importResult.VideosImported > 0)
                     {
-                        <li><span>Videos</span><span>@importResult.VideosImported</span></li>
+                        <li><span>@T[KinnectStrings.Common.Videos]</span><span>@importResult.VideosImported</span></li>
                     }
                     @if (importResult.MediaMissing > 0)
                     {
-                        <li><span>Photos not found</span><span>@importResult.MediaMissing</span></li>
+                        <li><span>@T[KinnectStrings.Onboarding.PhotosNotFound]</span><span>@importResult.MediaMissing</span></li>
                     }
                     @if (importResult.MediaSkipped > 0)
                     {
-                        <li><span>Media skipped</span><span>@importResult.MediaSkipped</span></li>
+                        <li><span>@T[KinnectStrings.Onboarding.MediaSkipped]</span><span>@importResult.MediaSkipped</span></li>
                     }
                 </ul>
                 @if (importResult.Warnings.Count > 0)
@@ -166,13 +167,13 @@
         string? userId = Users.GetCurrentUserId();
         if (importedTree)
         {
-            Toasts.Error("Choose your name from the imported tree.");
+            Toasts.Error(T[KinnectStrings.Onboarding.ChooseFromImported]);
             return;
         }
 
         if (userId is null || string.IsNullOrWhiteSpace(givenNames))
         {
-            Toasts.Error("Enter your given names.");
+            Toasts.Error(T[KinnectStrings.Onboarding.EnterGivenNames]);
             return;
         }
 
@@ -195,7 +196,7 @@
         var person = await Database.People.FirstOrDefaultAsync(p => p.Id == personId && p.UserId == null);
         if (userId is null || person is null)
         {
-            Toasts.Error("That person cannot be linked.");
+            Toasts.Error(T[KinnectStrings.Onboarding.CannotLink]);
             return;
         }
 
@@ -220,8 +221,8 @@
         importedTree = await Database.GedcomFiles.AnyAsync();
         canImport = Users.IsAdmin() && !await Database.People.AnyAsync();
         Toasts.Success(unlinked.Count == 0
-            ? "Import complete."
-            : "Import complete. Choose your name.");
+            ? T[KinnectStrings.Onboarding.ImportComplete]
+            : T[KinnectStrings.Onboarding.ImportCompleteChoose]);
     }
 
     /// <summary>

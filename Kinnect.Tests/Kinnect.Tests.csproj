@@ -16,6 +16,7 @@
 		<ProjectReference Include="..\Kinnect.Data\Kinnect.Data.csproj" />
 		<ProjectReference Include="..\Kinnect.Models\Kinnect.Models.csproj" />
 		<ProjectReference Include="..\Kinnect.Services\Kinnect.Services.csproj" />
+		<ProjectReference Include="..\Kinnect\Kinnect.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -25,6 +26,7 @@
 		</PackageReference>
 		<PackageReference Include="Heroicsoft.NetForge.Drawing" />
 		<PackageReference Include="Heroicsoft.NetForge.Video" />
+		<PackageReference Include="Localize.Core" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" />
 		<PackageReference Include="xunit" />

@@ -2,18 +2,19 @@
 @attribute [Authorize]
 
 @inject IPersonService People
+@inject IStringLocalizer T
 
-<PageTitle>Map</PageTitle>
+<PageTitle>@T[KinnectStrings.Map.Title]</PageTitle>
 <div class="kinnect-map-page">
-<PageHeader Title="Map" />
+<PageHeader Title="@T[KinnectStrings.Map.Title]" />
 
 @if (pins is null)
 {
-    <p>Loading…</p>
+    <p>@T[KinnectStrings.Common.Loading]</p>
 }
 else if (pins.Count == 0)
 {
-    <EmptyState Title="No places yet" Description="Add a location on a profile and it will show up here." />
+    <EmptyState Title="@T[KinnectStrings.Map.EmptyTitle]" Description="@T[KinnectStrings.Map.EmptyDescription]" />
 }
 else
 {

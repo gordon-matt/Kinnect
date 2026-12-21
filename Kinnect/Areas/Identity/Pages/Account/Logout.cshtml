@@ -1,13 +1,14 @@
 @page
 @model LogoutModel
+@inject IStringLocalizer T
 @{
-    ViewData["Title"] = "Sign out";
+    ViewData["Title"] = T[KinnectStrings.Identity.SignOut].Value;
     Layout = "/Areas/Identity/Pages/Account/_Layout.cshtml";
 }
 
-<h1>Sign out</h1>
-<p class="nf-hint">Sign out of Kinnect and return to the login page.</p>
+<h1>@T[KinnectStrings.Identity.SignOut]</h1>
+<p class="nf-hint">@T[KinnectStrings.Identity.SignOutHint]</p>
 
 <form method="post">
-    <button type="submit" class="nf-button nf-button-primary nf-button-block">Sign out</button>
+    <button type="submit" class="nf-button nf-button-primary nf-button-block">@T[KinnectStrings.Identity.SignOut]</button>
 </form>

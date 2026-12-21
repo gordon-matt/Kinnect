@@ -1,12 +1,13 @@
 @page
 @model RegisterModel
+@inject IStringLocalizer T
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = T[KinnectStrings.Identity.Register].Value;
     Layout = "/Areas/Identity/Pages/Account/_Layout.cshtml";
 }
 
-<h1>Register</h1>
-<p class="nf-hint">After registering, your account will be reviewed by an administrator before you can log in.</p>
+<h1>@T[KinnectStrings.Identity.Register]</h1>
+<p class="nf-hint">@T[KinnectStrings.Identity.RegisterHint]</p>
 
 <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
     <div asp-validation-summary="ModelOnly" class="nf-validation" role="alert"></div>
@@ -19,19 +20,19 @@
 
     <div class="nf-field">
         <label asp-for="Input.Password"></label>
-        <input asp-for="Input.Password" class="nf-input" autocomplete="new-password" placeholder="Password" />
+        <input asp-for="Input.Password" class="nf-input" autocomplete="new-password" placeholder="@T[KinnectStrings.Identity.Password]" />
         <span asp-validation-for="Input.Password" class="nf-validation"></span>
     </div>
 
     <div class="nf-field">
         <label asp-for="Input.ConfirmPassword"></label>
-        <input asp-for="Input.ConfirmPassword" class="nf-input" autocomplete="new-password" placeholder="Confirm password" />
+        <input asp-for="Input.ConfirmPassword" class="nf-input" autocomplete="new-password" placeholder="@T[KinnectStrings.Identity.ConfirmPassword]" />
         <span asp-validation-for="Input.ConfirmPassword" class="nf-validation"></span>
     </div>
 
-    <button id="registerSubmit" type="submit" class="nf-button nf-button-primary nf-button-block">Register</button>
+    <button id="registerSubmit" type="submit" class="nf-button nf-button-primary nf-button-block">@T[KinnectStrings.Identity.Register]</button>
 </form>
 
 <div class="nf-hint" style="margin-top: 0.9rem;">
-    <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Already have an account? Log in</a>
+    <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">@T[KinnectStrings.Identity.AlreadyHaveAccount]</a>
 </div>

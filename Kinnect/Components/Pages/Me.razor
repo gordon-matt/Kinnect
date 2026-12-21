@@ -4,8 +4,9 @@
 @inject IUserContextService Users
 @inject IPersonService People
 @inject NavigationManager Nav
+@inject IStringLocalizer T
 
-<PageTitle>My profile</PageTitle>
+<PageTitle>@T[KinnectStrings.Me.Title]</PageTitle>
 
 @code {
     protected override async Task OnInitializedAsync()

@@ -6,18 +6,16 @@
 @inject IHostEnvironment HostEnvironment
 @inject ILoggerFactory LoggerFactory
 @inject ToastService Toasts
+@inject IStringLocalizer T
 
-<PageTitle>Settings</PageTitle>
-<PageHeader Title="Settings" />
+<PageTitle>@T[KinnectStrings.AdminSettings.Title]</PageTitle>
+<PageHeader Title="@T[KinnectStrings.AdminSettings.Title]" />
 
-<p class="kinnect-muted">
-    Kinnect reads these from the database. If a section has never been saved, the values from appsettings.json or the
-    docker compose environment are imported the first time they are needed, and after that the database wins.
-</p>
+<p class="kinnect-muted">@T[KinnectStrings.AdminSettings.Intro]</p>
 
 @if (images is null || documents is null || videos is null || email is null || tree is null || backups is null)
 {
-    <p>Loading…</p>
+    <p>@T[KinnectStrings.Common.Loading]</p>
 }
 else
 {
@@ -25,7 +23,7 @@ else
         @foreach (var name in Tabs)
         {
             <li>
-                <button type="button" class="@(tab == name ? "is-active" : null)" @onclick="() => tab = name">@name</button>
+                <button type="button" class="@(tab == name ? "is-active" : null)" @onclick="() => tab = name">@TabLabel(name)</button>
             </li>
         }
     </ul>
@@ -35,60 +33,60 @@ else
         {
         <EditForm Model="images" OnValidSubmit="SaveImagesAsync" class="kinnect-card kinnect-stack">
             <DataAnnotationsValidator />
-            <label class="nf-check"><InputCheckbox @bind-Value="images.AutoShrinkImages" /> Shrink photos when they are uploaded</label>
+            <label class="nf-check"><InputCheckbox @bind-Value="images.AutoShrinkImages" /> @T[KinnectStrings.AdminSettings.ShrinkPhotos]</label>
             <div class="kinnect-pair">
-                <Field Label="Max width (px)"><InputNumber class="nf-input" @bind-Value="images.MaxWidth" /></Field>
-                <Field Label="Max height (px)"><InputNumber class="nf-input" @bind-Value="images.MaxHeight" /></Field>
+                <Field Label="@T[KinnectStrings.AdminSettings.MaxWidth]"><InputNumber class="nf-input" @bind-Value="images.MaxWidth" /></Field>
+                <Field Label="@T[KinnectStrings.AdminSettings.MaxHeight]"><InputNumber class="nf-input" @bind-Value="images.MaxHeight" /></Field>
             </div>
-            <Field Label="JPEG quality (1 to 100)"><InputNumber class="nf-input" @bind-Value="images.Quality" /></Field>
+            <Field Label="@T[KinnectStrings.AdminSettings.JpegQuality]"><InputNumber class="nf-input" @bind-Value="images.Quality" /></Field>
             <div class="kinnect-pair">
-                <Field Label="Thumbnail width (px)"><InputNumber class="nf-input" @bind-Value="images.ThumbnailWidth" /></Field>
-                <Field Label="Thumbnail height (px)"><InputNumber class="nf-input" @bind-Value="images.ThumbnailHeight" /></Field>
+                <Field Label="@T[KinnectStrings.AdminSettings.ThumbnailWidth]"><InputNumber class="nf-input" @bind-Value="images.ThumbnailWidth" /></Field>
+                <Field Label="@T[KinnectStrings.AdminSettings.ThumbnailHeight]"><InputNumber class="nf-input" @bind-Value="images.ThumbnailHeight" /></Field>
             </div>
-            <Field Label="Thumbnail quality (1 to 100)"><InputNumber class="nf-input" @bind-Value="images.ThumbnailQuality" /></Field>
+            <Field Label="@T[KinnectStrings.AdminSettings.ThumbnailQuality]"><InputNumber class="nf-input" @bind-Value="images.ThumbnailQuality" /></Field>
             <ValidationSummary />
-            <div><button class="nf-button nf-button-primary" type="submit">Save image settings</button></div>
+            <div><button class="nf-button nf-button-primary" type="submit">@T[KinnectStrings.AdminSettings.SaveImages]</button></div>
         </EditForm>
         }
         else if (tab == "Documents")
         {
         <EditForm Model="documents" OnValidSubmit="SaveDocumentsAsync" class="kinnect-card kinnect-stack">
             <DataAnnotationsValidator />
-            <Field Label="Allowed file extensions"><InputText class="nf-input" @bind-Value="documents.AllowedExtensions" />
-                <small class="kinnect-muted">Comma separated, with the leading dot, for example .pdf,.jpg,.png</small>
+            <Field Label="@T[KinnectStrings.AdminSettings.AllowedExtensions]"><InputText class="nf-input" @bind-Value="documents.AllowedExtensions" />
+                <small class="kinnect-muted">@T[KinnectStrings.AdminSettings.ExtensionsHint]</small>
             </Field>
-            <Field Label="Largest upload (MB)"><InputNumber class="nf-input" @bind-Value="documentMaxMegabytes" />
+            <Field Label="@T[KinnectStrings.AdminSettings.LargestUpload]"><InputNumber class="nf-input" @bind-Value="documentMaxMegabytes" />
             </Field>
-            <label class="nf-check"><InputCheckbox @bind-Value="documents.AutoShrinkDocuments" /> Shrink uploaded images (PDF files are left alone)</label>
+            <label class="nf-check"><InputCheckbox @bind-Value="documents.AutoShrinkDocuments" /> @T[KinnectStrings.AdminSettings.ShrinkDocuments]</label>
             <ValidationSummary />
-            <div><button class="nf-button nf-button-primary" type="submit">Save document settings</button></div>
+            <div><button class="nf-button nf-button-primary" type="submit">@T[KinnectStrings.AdminSettings.SaveDocuments]</button></div>
         </EditForm>
         }
         else if (tab == "Videos")
         {
         <EditForm Model="videos" OnValidSubmit="SaveVideosAsync" class="kinnect-card kinnect-stack">
             <DataAnnotationsValidator />
-            <Field Label="FFmpeg tools folder"><InputText class="nf-input" @bind-Value="videos.ToolsPath" />
-                <small class="kinnect-muted">Folder holding ffmpeg and ffprobe. Leave empty to look in the usual places, then download a copy.</small>
+            <Field Label="@T[KinnectStrings.AdminSettings.FfmpegFolder]"><InputText class="nf-input" @bind-Value="videos.ToolsPath" />
+                <small class="kinnect-muted">@T[KinnectStrings.AdminSettings.FfmpegHint]</small>
             </Field>
-            <label class="nf-check"><InputCheckbox @bind-Value="videos.AutoShrinkVideos" /> Compress videos after they are uploaded</label>
-            <Field Label="Maximum size"><InputSelect class="nf-select" @bind-Value="videos.OutputVideoSize">
+            <label class="nf-check"><InputCheckbox @bind-Value="videos.AutoShrinkVideos" /> @T[KinnectStrings.AdminSettings.CompressVideos]</label>
+            <Field Label="@T[KinnectStrings.AdminSettings.MaximumSize]"><InputSelect class="nf-select" @bind-Value="videos.OutputVideoSize">
                     @foreach (var size in VideoSizes)
                     {
                         <option value="@size">@size</option>
                     }
                 </InputSelect>
-                <small class="kinnect-muted">Videos already inside this size stay as they are. A sideways one is turned upright and kept when the new file is not much larger. Bigger videos are shrunk to fit, and that result is discarded if it is not smaller than the original.</small>
+                <small class="kinnect-muted">@T[KinnectStrings.AdminSettings.VideoSizeHint]</small>
             </Field>
             <div class="kinnect-pair">
-                <Field Label="Quality (CRF, 0 to 51)"><InputNumber class="nf-input" @bind-Value="videos.Crf" />
-                    <small class="kinnect-muted">Lower is better quality and a bigger file. 18 to 28 is sensible.</small>
+                <Field Label="@T[KinnectStrings.AdminSettings.Crf]"><InputNumber class="nf-input" @bind-Value="videos.Crf" />
+                    <small class="kinnect-muted">@T[KinnectStrings.AdminSettings.CrfHint]</small>
                 </Field>
-                <Field Label="Audio bitrate (kbps)"><InputNumber class="nf-input" @bind-Value="audioKilobits" />
+                <Field Label="@T[KinnectStrings.AdminSettings.AudioBitrate]"><InputNumber class="nf-input" @bind-Value="audioKilobits" />
                 </Field>
             </div>
             <ValidationSummary />
-            <div><button class="nf-button nf-button-primary" type="submit">Save video settings</button></div>
+            <div><button class="nf-button nf-button-primary" type="submit">@T[KinnectStrings.AdminSettings.SaveVideos]</button></div>
         </EditForm>
         }
         else if (tab == "Email")
@@ -96,33 +94,33 @@ else
         <EditForm Model="email" OnValidSubmit="SaveEmailAsync" class="kinnect-card kinnect-stack">
             <DataAnnotationsValidator />
             <div class="kinnect-pair">
-                <Field Label="SMTP host"><InputText class="nf-input" @bind-Value="email.Host" /></Field>
-                <Field Label="Port"><InputNumber class="nf-input" @bind-Value="email.Port" /></Field>
+                <Field Label="@T[KinnectStrings.AdminSettings.SmtpHost]"><InputText class="nf-input" @bind-Value="email.Host" /></Field>
+                <Field Label="@T[KinnectStrings.AdminSettings.Port]"><InputNumber class="nf-input" @bind-Value="email.Port" /></Field>
             </div>
-            <label class="nf-check"><InputCheckbox @bind-Value="email.EnableSsl" /> Use SSL / TLS</label>
+            <label class="nf-check"><InputCheckbox @bind-Value="email.EnableSsl" /> @T[KinnectStrings.AdminSettings.UseSsl]</label>
             <div class="kinnect-pair">
-                <Field Label="Username"><InputText class="nf-input" @bind-Value="email.Username" autocomplete="off" /></Field>
-                <Field Label="Password"><InputText class="nf-input" type="password" @bind-Value="newPassword" autocomplete="new-password"
-                               placeholder="@(hasPassword ? "Saved. Type to replace it." : "")" />
+                <Field Label="@T[KinnectStrings.AdminSettings.Username]"><InputText class="nf-input" @bind-Value="email.Username" autocomplete="off" /></Field>
+                <Field Label="@T[KinnectStrings.AdminSettings.Password]"><InputText class="nf-input" type="password" @bind-Value="newPassword" autocomplete="new-password"
+                               placeholder="@(hasPassword ? T[KinnectStrings.AdminSettings.PasswordSaved] : "")" />
                 </Field>
             </div>
             @if (hasPassword)
             {
-                <label class="nf-check"><InputCheckbox @bind-Value="removePassword" /> Remove the saved password</label>
+                <label class="nf-check"><InputCheckbox @bind-Value="removePassword" /> @T[KinnectStrings.AdminSettings.RemovePassword]</label>
             }
             <div class="kinnect-pair">
-                <Field Label="From address"><InputText class="nf-input" @bind-Value="email.FromAddress" /></Field>
-                <Field Label="From name"><InputText class="nf-input" @bind-Value="email.FromName" /></Field>
+                <Field Label="@T[KinnectStrings.AdminSettings.FromAddress]"><InputText class="nf-input" @bind-Value="email.FromAddress" /></Field>
+                <Field Label="@T[KinnectStrings.AdminSettings.FromName]"><InputText class="nf-input" @bind-Value="email.FromName" /></Field>
             </div>
             <small class="kinnect-muted">
-                The password is kept in the database as typed and is never shown again here.
+                @T[KinnectStrings.AdminSettings.PasswordHint]
                 @if (!email.IsConfigured)
                 {
-                    <text>Email is off until a host and a from address are saved.</text>
+                    <text>@T[KinnectStrings.AdminSettings.EmailOff]</text>
                 }
             </small>
             <ValidationSummary />
-            <div><button class="nf-button nf-button-primary" type="submit">Save email settings</button></div>
+            <div><button class="nf-button nf-button-primary" type="submit">@T[KinnectStrings.AdminSettings.SaveEmail]</button></div>
         </EditForm>
         }
         else if (tab == "Family tree")
@@ -130,33 +128,33 @@ else
         <EditForm Model="tree" OnValidSubmit="SaveTreeAsync" class="kinnect-card kinnect-stack">
             <DataAnnotationsValidator />
             <Field>
-<LabelContent>Most generations to show (1 to @TreeSettings.LargestMaxGenerations)</LabelContent>
+<LabelContent>@T[KinnectStrings.AdminSettings.MaxGenerations, TreeSettings.LargestMaxGenerations]</LabelContent>
 <ChildContent><InputNumber class="nf-input" @bind-Value="tree.MaxGenerations" />
-                <small class="kinnect-muted">Applies to ancestors and to descendants. Each person still picks their own number up to this limit.</small>
+                <small class="kinnect-muted">@T[KinnectStrings.AdminSettings.GenerationsHint]</small>
             </ChildContent>
 </Field>
-            <label class="nf-check"><InputCheckbox @bind-Value="tree.CapitalizeFamilyNames" /> Show family names in capitals</label>
-            <small class="kinnect-muted">Used on the tree, profiles, messages, and the rest of Kinnect. Names stay as typed in the database, and a profile being edited shows them that way.</small>
-            <Field Label="Default name order">
+            <label class="nf-check"><InputCheckbox @bind-Value="tree.CapitalizeFamilyNames" /> @T[KinnectStrings.AdminSettings.CapitalizeFamilyNames]</label>
+            <small class="kinnect-muted">@T[KinnectStrings.AdminSettings.CapitalizeHint]</small>
+            <Field Label="@T[KinnectStrings.AdminSettings.DefaultNameOrder]">
                 <InputSelect class="nf-select" @bind-Value="tree.DefaultNameOrder">
-                    <option value="@NameOrder.GivenNamesFirst">Given names first</option>
-                    <option value="@NameOrder.FamilyNameFirst">Family name first</option>
+                    <option value="@NameOrder.GivenNamesFirst">@T[KinnectStrings.AdminSettings.GivenNamesFirst]</option>
+                    <option value="@NameOrder.FamilyNameFirst">@T[KinnectStrings.AdminSettings.FamilyNameFirst]</option>
                 </InputSelect>
-                <small class="kinnect-muted">Used for people added after this is saved, including a GEDCOM import. Each profile can still choose its own order.</small>
+                <small class="kinnect-muted">@T[KinnectStrings.AdminSettings.NameOrderHint]</small>
             </Field>
             <ValidationSummary />
-            <div><button class="nf-button nf-button-primary" type="submit">Save tree settings</button></div>
+            <div><button class="nf-button nf-button-primary" type="submit">@T[KinnectStrings.AdminSettings.SaveTree]</button></div>
         </EditForm>
         }
         else if (tab == "Backups")
         {
         <EditForm Model="backups" OnValidSubmit="SaveBackupsAsync" class="kinnect-card kinnect-stack">
             <DataAnnotationsValidator />
-            <Field Label="Person backups to keep (0 to 100)"><InputNumber class="nf-input" @bind-Value="backups.KeepCount" />
-                <small class="kinnect-muted">The newest files are kept. Zero keeps every backup. The weekly backup, and Back up now, remove older files before writing a new one.</small>
+            <Field Label="@T[KinnectStrings.AdminSettings.KeepCount]"><InputNumber class="nf-input" @bind-Value="backups.KeepCount" />
+                <small class="kinnect-muted">@T[KinnectStrings.AdminSettings.KeepHint]</small>
             </Field>
             <ValidationSummary />
-            <div><button class="nf-button nf-button-primary" type="submit">Save backup settings</button></div>
+            <div><button class="nf-button nf-button-primary" type="submit">@T[KinnectStrings.AdminSettings.SaveBackups]</button></div>
         </EditForm>
         }
     </div>
@@ -167,6 +165,17 @@ else
     private static readonly string[] VideoSizes = Enum.GetNames<Xabe.FFmpeg.VideoSize>();
 
     private string tab = Tabs[0];
+
+    private string TabLabel(string name) => name switch
+    {
+        "Images" => T[KinnectStrings.AdminSettings.Images],
+        "Documents" => T[KinnectStrings.AdminSettings.Documents],
+        "Videos" => T[KinnectStrings.AdminSettings.Videos],
+        "Email" => T[KinnectStrings.AdminSettings.Email],
+        "Family tree" => T[KinnectStrings.AdminSettings.FamilyTree],
+        "Backups" => T[KinnectStrings.AdminSettings.Backups],
+        _ => name,
+    };
 
     private ImageSettings? images;
     private DocumentSettings? documents;
@@ -218,7 +227,7 @@ else
         if (result.IsSuccess)
         {
             images = result.Value;
-            Toasts.Success("Image settings saved.");
+            Toasts.Success(T[KinnectStrings.AdminSettings.ImagesSaved]);
         }
         else
         {
@@ -232,7 +241,7 @@ else
         if (result.IsSuccess)
         {
             documents = result.Value;
-            Toasts.Success("Document settings saved.");
+            Toasts.Success(T[KinnectStrings.AdminSettings.DocumentsSaved]);
         }
         else
         {
@@ -260,7 +269,7 @@ else
                 LoggerFactory.CreateLogger("Ffmpeg"));
         }
 
-        Toasts.Success("Video settings saved.");
+        Toasts.Success(T[KinnectStrings.AdminSettings.VideosSaved]);
     }
 
     private async Task SaveEmailAsync()
@@ -275,7 +284,7 @@ else
         {
             email = result.Value;
             RememberPassword();
-            Toasts.Success("Email settings saved.");
+            Toasts.Success(T[KinnectStrings.AdminSettings.EmailSaved]);
         }
         else
         {
@@ -289,7 +298,7 @@ else
         if (result.IsSuccess)
         {
             tree = result.Value;
-            Toasts.Success("Tree settings saved.");
+            Toasts.Success(T[KinnectStrings.AdminSettings.TreeSaved]);
         }
         else
         {
@@ -303,7 +312,7 @@ else
         if (result.IsSuccess)
         {
             backups = result.Value;
-            Toasts.Success("Backup settings saved.");
+            Toasts.Success(T[KinnectStrings.AdminSettings.BackupsSaved]);
         }
         else
         {

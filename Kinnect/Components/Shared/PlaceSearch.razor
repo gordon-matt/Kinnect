@@ -1,8 +1,9 @@
 @using System.Text.Json
 @inject IHttpClientFactory Http
+@inject IStringLocalizer T
 
 <div class="kinnect-stack">
-    <Field Label="@Label"><input class="nf-input" placeholder="Search a place" @bind="query" @bind:event="oninput" @onkeyup="SearchAsync" />
+    <Field Label="@(string.IsNullOrEmpty(Label) || Label == "Place" ? T[KinnectStrings.Upload.Place] : Label)"><input class="nf-input" placeholder="@T[KinnectStrings.Upload.SearchPlace]" @bind="query" @bind:event="oninput" @onkeyup="SearchAsync" />
     </Field>
     @if (hits.Count > 0)
     {

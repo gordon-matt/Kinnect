@@ -141,11 +141,18 @@ public sealed class ParentGraph
             .Order()
             .ToList();
 
-    /// <summary>How the person's parents are recorded, as "Adoptive father" or similar, for one parent of one child.</summary>
-    public string? ParentLabel(int childId, int parentId, ParentLineage lineage = ParentLineage.Primary)
+    /// <summary>The catalog key for how the person's parents are recorded, for one parent of one child.</summary>
+    public string? ParentLabelKey(int childId, int parentId, ParentLineage lineage = ParentLineage.Primary)
     {
         var set = Followed(childId, lineage).FirstOrDefault(candidate => candidate.Members.Any(member => member.PersonId == parentId));
         var member = set?.Members.FirstOrDefault(candidate => candidate.PersonId == parentId);
-        return set is null || member is null ? null : ParentageTypes.ParentLabel(set.Type, member.Role);
+        return set is null || member is null ? null : ParentageTypes.ParentLabelKey(set.Type, member.Role);
+    }
+
+    /// <summary>How the person's parents are recorded, as "Adoptive father" or similar, for one parent of one child.</summary>
+    public string? ParentLabel(int childId, int parentId, ParentLineage lineage = ParentLineage.Primary)
+    {
+        string? key = ParentLabelKey(childId, parentId, lineage);
+        return key is null ? null : KinnectText.Text(key);
     }
 }

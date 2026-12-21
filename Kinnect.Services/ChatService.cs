@@ -13,13 +13,13 @@ public partial class ChatService(
         string cleanContent = SanitizeMessage(content);
         if (string.IsNullOrWhiteSpace(cleanContent))
         {
-            return Result.Invalid(new ValidationError("Message content is required."));
+            return Result.Invalid(new ValidationError(KinnectText.Text(KinnectServicesStrings.Chat.MessageRequired)));
         }
 
         var userInfo = await userInfoService.GetUserInfoAsync([currentUserId, toUserId]);
         if (!userInfo.ContainsKey(toUserId))
         {
-            return Result.NotFound("Recipient user not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Chat.RecipientNotFound));
         }
 
         var message = await chatMessageRepository.InsertAsync(new ChatMessage
@@ -51,13 +51,13 @@ public partial class ChatService(
         string normalizedName = name.Trim();
         if (string.IsNullOrWhiteSpace(normalizedName))
         {
-            return Result.Invalid(new ValidationError("Room name is required."));
+            return Result.Invalid(new ValidationError(KinnectText.Text(KinnectServicesStrings.Chat.RoomNameRequired)));
         }
 
         bool exists = await chatRoomRepository.ExistsAsync(r => r.Name == normalizedName);
         if (exists)
         {
-            return Result.Conflict("A room with that name already exists.");
+            return Result.Conflict(KinnectText.Text(KinnectServicesStrings.Chat.RoomNameTaken));
         }
 
         var room = await chatRoomRepository.InsertAsync(new ChatRoom
@@ -82,7 +82,7 @@ public partial class ChatService(
         var room = await chatRoomRepository.FindOneAsync(roomId);
         if (room is null)
         {
-            return Result.NotFound("Room not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Chat.RoomNotFound));
         }
 
         if (string.Equals(room.Name, Constants.Chat.AnnouncementsRoomName, StringComparison.OrdinalIgnoreCase) && !isAdmin)
@@ -93,7 +93,7 @@ public partial class ChatService(
         string cleanContent = SanitizeMessage(content);
         if (string.IsNullOrWhiteSpace(cleanContent))
         {
-            return Result.Invalid(new ValidationError("Message content is required."));
+            return Result.Invalid(new ValidationError(KinnectText.Text(KinnectServicesStrings.Chat.MessageRequired)));
         }
 
         var message = await chatMessageRepository.InsertAsync(new ChatMessage
@@ -127,7 +127,7 @@ public partial class ChatService(
         var message = await chatMessageRepository.FindOneAsync(messageId);
         if (message is null)
         {
-            return Result.NotFound("Message not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Chat.MessageNotFound));
         }
 
         if (!string.Equals(message.FromUserId, currentUserId, StringComparison.Ordinal))
@@ -158,7 +158,7 @@ public partial class ChatService(
         var room = await chatRoomRepository.FindOneAsync(roomId);
         if (room is null)
         {
-            return Result.NotFound("Room not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Chat.RoomNotFound));
         }
 
         if (string.Equals(room.Name, Constants.Chat.AnnouncementsRoomName, StringComparison.OrdinalIgnoreCase))
@@ -241,7 +241,7 @@ public partial class ChatService(
         var userInfo = await userInfoService.GetUserInfoAsync([userId]);
         if (!userInfo.ContainsKey(userId))
         {
-            return Result.NotFound("User not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Chat.UserNotFound));
         }
 
         var displayNames = await GetDisplayNamesAsync([userId]);
@@ -286,7 +286,7 @@ public partial class ChatService(
         var room = await chatRoomRepository.FindOneAsync(roomId);
         if (room is null)
         {
-            return Result.NotFound("Room not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Chat.RoomNotFound));
         }
 
         string? adminUserName = await GetUserNameAsync(room.AdminUserId);
@@ -306,7 +306,7 @@ public partial class ChatService(
         var room = await chatRoomRepository.FindOneAsync(roomId);
         if (room is null)
         {
-            return Result.NotFound("Room not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Chat.RoomNotFound));
         }
 
         var messages = await chatMessageRepository.FindAsync(new SearchOptions<ChatMessage>
@@ -352,13 +352,13 @@ public partial class ChatService(
         string normalizedName = name.Trim();
         if (string.IsNullOrWhiteSpace(normalizedName))
         {
-            return Result.Invalid(new ValidationError("Room name is required."));
+            return Result.Invalid(new ValidationError(KinnectText.Text(KinnectServicesStrings.Chat.RoomNameRequired)));
         }
 
         var room = await chatRoomRepository.FindOneAsync(roomId);
         if (room is null)
         {
-            return Result.NotFound("Room not found.");
+            return Result.NotFound(KinnectText.Text(KinnectServicesStrings.Chat.RoomNotFound));
         }
 
         if (string.Equals(room.Name, Constants.Chat.AnnouncementsRoomName, StringComparison.OrdinalIgnoreCase))
@@ -374,7 +374,7 @@ public partial class ChatService(
         bool nameConflict = await chatRoomRepository.ExistsAsync(r => r.Name == normalizedName && r.Id != roomId);
         if (nameConflict)
         {
-            return Result.Conflict("A room with that name already exists.");
+            return Result.Conflict(KinnectText.Text(KinnectServicesStrings.Chat.RoomNameTaken));
         }
 
         room.Name = normalizedName;

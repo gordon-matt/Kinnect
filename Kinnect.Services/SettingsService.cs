@@ -179,23 +179,23 @@ public sealed class SettingsService(
         var results = new List<ValidationResult>();
         Validator.TryValidateObject(settings, new ValidationContext(settings), results, validateAllProperties: true);
         var errors = results
-            .Select(result => new ValidationError(result.MemberNames.FirstOrDefault() ?? string.Empty, result.ErrorMessage ?? "Invalid value."))
+            .Select(result => new ValidationError(result.MemberNames.FirstOrDefault() ?? string.Empty, result.ErrorMessage ?? KinnectText.Text(KinnectServicesStrings.Settings.InvalidValue)))
             .ToList();
 
         switch (settings)
         {
             case DocumentSettings documents when documents.AllowedExtensionSet.Count == 0:
-                errors.Add(new ValidationError(nameof(DocumentSettings.AllowedExtensions), "Allow at least one file extension."));
+                errors.Add(new ValidationError(nameof(DocumentSettings.AllowedExtensions), KinnectText.Text(KinnectServicesStrings.Settings.NeedExtension)));
                 break;
 
             case VideoSettings videos when !VideoSizes.IsKnown(videos.OutputVideoSize):
                 errors.Add(new ValidationError(
                     nameof(VideoSettings.OutputVideoSize),
-                    $"'{videos.OutputVideoSize}' is not a video size FFmpeg knows. Try Hd720 or Hd1080."));
+                    KinnectText.Format(KinnectServicesStrings.Settings.UnknownVideoSize, videos.OutputVideoSize)));
                 break;
 
             case EmailSettings email when email.FromAddress.Length > 0 && !MailAddress.TryCreate(email.FromAddress, out _):
-                errors.Add(new ValidationError(nameof(EmailSettings.FromAddress), "That is not a valid email address."));
+                errors.Add(new ValidationError(nameof(EmailSettings.FromAddress), KinnectText.Text(KinnectServicesStrings.Settings.InvalidEmail)));
                 break;
         }
 

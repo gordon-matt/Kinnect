@@ -1,0 +1,110 @@
+using Localize;
+
+namespace Kinnect.Services.Localization;
+
+/// <summary>English text used when a request culture has no translation.</summary>
+[LocalizePack]
+public sealed class LanguagePackInvariant : ILanguagePack
+{
+    /// <summary>The strings for this culture.</summary>
+    internal static IReadOnlyDictionary<string, string> Text { get; } = Build();
+
+    /// <inheritdoc />
+    public string? CultureCode => null;
+
+    /// <inheritdoc />
+    public IDictionary<string, string> LocalizedStrings { get; } = new Dictionary<string, string>(Text, StringComparer.Ordinal);
+
+    private static Dictionary<string, string> Build() => new(StringComparer.Ordinal)
+    {
+        [KinnectServicesStrings.Person.CannotAddSelfAsSpouse] = "Cannot add self as spouse.",
+        [KinnectServicesStrings.Person.SpouseAlreadyExists] = "Spouse relationship already exists.",
+        [KinnectServicesStrings.Person.NotFound] = "Person not found.",
+        [KinnectServicesStrings.Person.NoPersonLinked] = "No person record linked to this user.",
+        [KinnectServicesStrings.Person.AlreadyLinked] = "This user account is already linked to another person.",
+        [KinnectServicesStrings.Person.SpouseNotFound] = "Spouse relationship not found.",
+        [KinnectServicesStrings.Person.VersionNotFound] = "Version not found.",
+        [KinnectServicesStrings.Person.VersionUnreadable] = "Failed to deserialize version data.",
+        [KinnectServicesStrings.Person.ChooseContactType] = "Choose a contact type.",
+        [KinnectServicesStrings.Person.ContactTooLong] = "Contact values can be at most {0} characters.",
+        [KinnectServicesStrings.Person.TooManyContacts] = "A profile can have at most {0} contacts.",
+        [KinnectServicesStrings.Person.LinkNeedsName] = "Give the link a name.",
+        [KinnectServicesStrings.Person.LinkNameTooLong] = "Link names can be at most {0} characters.",
+        [KinnectServicesStrings.Person.LinkNeedsHttp] = "Links need an http or https address.",
+        [KinnectServicesStrings.Person.TooManyLinks] = "A profile can have at most {0} links.",
+        [KinnectServicesStrings.Chat.MessageRequired] = "Message content is required.",
+        [KinnectServicesStrings.Chat.RecipientNotFound] = "Recipient user not found.",
+        [KinnectServicesStrings.Chat.RoomNameRequired] = "Room name is required.",
+        [KinnectServicesStrings.Chat.RoomNameTaken] = "A room with that name already exists.",
+        [KinnectServicesStrings.Chat.RoomNotFound] = "Room not found.",
+        [KinnectServicesStrings.Chat.MessageNotFound] = "Message not found.",
+        [KinnectServicesStrings.Chat.UserNotFound] = "User not found.",
+        [KinnectServicesStrings.Backup.InvalidFile] = "Invalid backup file.",
+        [KinnectServicesStrings.Backup.Unreadable] = "Could not read or parse the backup file.",
+        [KinnectServicesStrings.Backup.Unsupported] = "Unsupported or empty backup file.",
+        [KinnectServicesStrings.Backup.NoPeople] = "Backup contains no people.",
+        [KinnectServicesStrings.Backup.RestoreFailed] = "Restore failed. No changes were applied.",
+        [KinnectServicesStrings.Backup.FileNameRequired] = "File name is required.",
+        [KinnectServicesStrings.Backup.InvalidFileName] = "Invalid file name.",
+        [KinnectServicesStrings.Backup.NotRecognized] = "Not a recognized backup file.",
+        [KinnectServicesStrings.Backup.InvalidPath] = "Invalid path.",
+        [KinnectServicesStrings.Backup.NotFound] = "Backup file not found.",
+        [KinnectServicesStrings.Graph.PeopleNotInKinnect] = "Those people are not in Kinnect yet.",
+        [KinnectServicesStrings.Gedcom.ArchiveMissingTree] = "The archive does not contain a GEDCOM (.ged or .gedcom) or a GEDCOM X document.",
+        [KinnectServicesStrings.Gedcom.Unreadable] = "The file could not be read as GEDCOM.",
+        [KinnectServicesStrings.Gedcom.ImportFailed] = "GEDCOM import failed: {0}",
+        [KinnectServicesStrings.Gedcom.SkippedBirthLink] = "{0}: skipped the birth link to family {1}. A person can only have one set of birth parents.",
+        [KinnectServicesStrings.Gedcom.UnsupportedPedigree] = "{0}: skipped the link to family {1} because the pedigree '{2}' is not supported. Only birth, adopted and foster are.",
+        [KinnectServicesStrings.Gedcom.FamilyMissing] = "{0}: skipped the link to family {1} because that family is not in the file.",
+        [KinnectServicesStrings.Gedcom.FamilyHasNoParents] = "{0}: skipped the link to family {1} because it has no parents in the file.",
+        [KinnectServicesStrings.Gedcom.SkippedParentLink] = "{0}: skipped the {1} link to family {2}. {3}",
+        [KinnectServicesStrings.Gedcom.SkippedWebLink] = "Skipped \"{0}\": links to web pages and e-mail addresses are not imported.",
+        [KinnectServicesStrings.Gedcom.SkippedFolder] = "Skipped \"{0}\": it names a folder, not a file.",
+        [KinnectServicesStrings.Gedcom.MediaNotInZip] = "\"{0}\" was not found in the zip file.",
+        [KinnectServicesStrings.Gedcom.MediaTooLarge] = "Skipped \"{0}\": the file is larger than {1} MB.",
+        [KinnectServicesStrings.Gedcom.MediaUnreadable] = "Skipped \"{0}\": the file could not be read.",
+        [KinnectServicesStrings.Gedcom.MediaNeedsZip] = "The GEDCOM refers to {0} media file(s), but only the .ged was uploaded. To import them, upload a .zip or .gdz containing the GEDCOM file and its media folders.",
+        [KinnectServicesStrings.Gedcom.MoreMediaWarnings] = "{0} more media warning(s) not shown.",
+        [KinnectServicesStrings.Parents.NeedsOneOrTwo] = "A set of parents needs one or two people.",
+        [KinnectServicesStrings.Parents.SameParentTwice] = "{0} lists the same parent twice.",
+        [KinnectServicesStrings.Parents.OwnParent] = "A person can't be their own parent.",
+        [KinnectServicesStrings.Parents.OwnAncestor] = "That would make {0} their own ancestor.",
+        [KinnectServicesStrings.Parents.BornBeforeParent] = "{0} can't be born before {1}.",
+        [KinnectServicesStrings.Parents.DatedBeforeBirth] = "{0}'s parents can't be dated before they were born.",
+        [KinnectServicesStrings.Parents.ThatPerson] = "That person",
+        [KinnectServicesStrings.Parents.Hidden] = "Those parents can't be added.",
+        [KinnectServicesStrings.Parents.ChooseType] = "Choose birth, adopted or foster.",
+        [KinnectServicesStrings.Parents.NeedsFatherOrMother] = "A set of parents needs a father, a mother, or both.",
+        [KinnectServicesStrings.Parents.PersonGone] = "That person is no longer in the family.",
+        [KinnectServicesStrings.Parents.NeedRealDate] = "Use a real date, such as 1987, 1987-06 or 1987-06-14.",
+        [KinnectServicesStrings.Parents.AlreadyHasBirthParents] = "{0} already has birth parents.",
+        [KinnectServicesStrings.Parents.AlreadyHasSet] = "{0} already has that set of parents.",
+        [KinnectServicesStrings.Parents.VisibilityForbidden] = "Only an administrator or the person themselves can limit who sees these parents.",
+        [KinnectServicesStrings.Parents.Gone] = "Those parents are no longer there.",
+        [KinnectServicesStrings.Event.NotFound] = "Event not found.",
+        [KinnectServicesStrings.Event.CanOnlyBeAddedOnce] = "{0} can only be added once.",
+        [KinnectServicesStrings.Event.ChooseRelative] = "Choose at least one relative.",
+        [KinnectServicesStrings.Event.CannotCopy] = "{0} belongs to one person and cannot be copied.",
+        [KinnectServicesStrings.Event.ChooseRelation] = "Choose a spouse, parent, sibling, or child.",
+        [KinnectServicesStrings.Event.NotOnTimeline] = "This event type is not stored on the timeline.",
+        [KinnectServicesStrings.Post.AuthorNotFound] = "Author person not found.",
+        [KinnectServicesStrings.Post.NotFound] = "Post not found.",
+        [KinnectServicesStrings.Settings.InvalidValue] = "Invalid value.",
+        [KinnectServicesStrings.Settings.NeedExtension] = "Allow at least one file extension.",
+        [KinnectServicesStrings.Settings.UnknownVideoSize] = "'{0}' is not a video size FFmpeg knows. Try Hd720 or Hd1080.",
+        [KinnectServicesStrings.Settings.InvalidEmail] = "That is not a valid email address.",
+        [KinnectServicesStrings.Video.NotFound] = "Video not found.",
+        [KinnectServicesStrings.Video.FileOpen] = "The video file is still open in another program, so it could not be removed.",
+        [KinnectServicesStrings.Photo.NotFound] = "Photo not found.",
+        [KinnectServicesStrings.Photo.LoadFailed] = "Failed to load created photo.",
+        [KinnectServicesStrings.Photo.ExifLocationLocked] = "This photo has GPS coordinates from EXIF and location edits are not allowed.",
+        [KinnectServicesStrings.Document.NotFound] = "Document not found.",
+        [KinnectServicesStrings.Email.MentionedSubject] = "You were mentioned on Kinnect",
+        [KinnectServicesStrings.Email.UnreadSubjectOne] = "You have an unread message on Kinnect",
+        [KinnectServicesStrings.Email.UnreadSubjectMany] = "You have {0} unread messages on Kinnect",
+        [KinnectServicesStrings.Email.MentionedWaiting] = "You were mentioned on Kinnect ({0} unread message{1}).",
+        [KinnectServicesStrings.Email.UnreadWaiting] = "You have {0} unread message{1} waiting for you on Kinnect.",
+        [KinnectServicesStrings.Email.PluralS] = "s",
+        [KinnectServicesStrings.Email.Body] = "Hi {0},\r\n\r\n{1}\r\n\r\n{2}\r\n\r\nLog in to read and reply.\r\n\r\n— The Kinnect team",
+    };
+}

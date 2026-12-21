@@ -6,19 +6,20 @@
 @inject IPersonService People
 @inject IUserContextService Users
 @inject ToastService Toasts
+@inject IStringLocalizer T
 
-<PageTitle>Users</PageTitle>
-<PageHeader Title="Users" />
+<PageTitle>@T[KinnectStrings.AdminUsers.Title]</PageTitle>
+<PageHeader Title="@T[KinnectStrings.AdminUsers.Title]" />
 
 @if (rows is null)
 {
-    <p>Loading…</p>
+    <p>@T[KinnectStrings.Common.Loading]</p>
 }
 else
 {
     <Table>
         <thead>
-            <tr><th>Name</th><th>Email</th><th>Role</th><th>Person</th><th></th></tr>
+            <tr><th>@T[KinnectStrings.Common.Name]</th><th>@T[KinnectStrings.Common.Email]</th><th>@T[KinnectStrings.AdminUsers.Role]</th><th>@T[KinnectStrings.AdminUsers.Person]</th><th></th></tr>
         </thead>
         <tbody>
             @foreach (var row in rows)
@@ -38,35 +39,35 @@ else
                         {
                             <div class="kinnect-row">
                                 <a href="@($"people/{personId}")">@row.PersonName</a>
-                                <button class="nf-button nf-button-sm" type="button" @onclick="() => UnlinkAsync(row)">Unlink</button>
+                                <button class="nf-button nf-button-sm" type="button" @onclick="() => UnlinkAsync(row)">@T[KinnectStrings.AdminUsers.Unlink]</button>
                             </div>
                         }
                         else if (unlinked.Count == 0)
                         {
-                            <span class="kinnect-muted">No unlinked people</span>
+                            <span class="kinnect-muted">@T[KinnectStrings.AdminUsers.NoUnlinkedPeople]</span>
                         }
                         else
                         {
                             <div class="kinnect-row">
                                 <select class="nf-select" value="@(row.SelectedPersonId?.ToString() ?? "")" @onchange="e => ChoosePerson(row, e)">
-                                    <option value="">Select a person</option>
+                                    <option value="">@T[KinnectStrings.AdminUsers.SelectPerson]</option>
                                     @foreach (var candidate in unlinked)
                                     {
                                         <option value="@candidate.Id">@PersonDisplay.Name(candidate)</option>
                                     }
                                 </select>
-                                <button class="nf-button nf-button-sm" type="button" disabled="@(row.SelectedPersonId is null)" @onclick="() => LinkAsync(row)">Link</button>
+                                <button class="nf-button nf-button-sm" type="button" disabled="@(row.SelectedPersonId is null)" @onclick="() => LinkAsync(row)">@T[KinnectStrings.AdminUsers.Link]</button>
                             </div>
                         }
                     </td>
                     <td>
                         @if (row.Locked)
                         {
-                            <button class="nf-button nf-button-sm nf-button-primary" type="button" disabled="@(row.PersonId is null)" title="@(row.PersonId is null ? "Link a person before approving" : null)" @onclick="() => ApproveAsync(row)">Approve</button>
+                            <button class="nf-button nf-button-sm nf-button-primary" type="button" disabled="@(row.PersonId is null)" title="@(row.PersonId is null ? T[KinnectStrings.AdminUsers.LinkBeforeApproving].Value : null)" @onclick="() => ApproveAsync(row)">@T[KinnectStrings.AdminUsers.Approve]</button>
                         }
                         else
                         {
-                            <button class="nf-button nf-button-sm" type="button" @onclick="() => LockAsync(row)">Lock</button>
+                            <button class="nf-button nf-button-sm" type="button" @onclick="() => LockAsync(row)">@T[KinnectStrings.AdminUsers.Lock]</button>
                         }
                     </td>
                 </tr>
@@ -118,14 +119,14 @@ else
     {
         if (row.SelectedPersonId is not int personId)
         {
-            Toasts.Error("Select a person to link.");
+            Toasts.Error(T[KinnectStrings.AdminUsers.SelectPersonToLink]);
             return;
         }
 
         var result = await People.LinkUserAccountAsync(personId, row.Id);
         if (result.IsSuccess)
         {
-            Toasts.Success("Account linked.");
+            Toasts.Success(T[KinnectStrings.AdminUsers.AccountLinked]);
         }
         else
         {
@@ -146,7 +147,7 @@ else
         var result = await People.UnlinkUserAccountAsync(personId, currentUserId);
         if (result.IsSuccess)
         {
-            Toasts.Success(self ? "Account unlinked. Choose the right person." : "Account unlinked and locked.");
+            Toasts.Success(self ? T[KinnectStrings.AdminUsers.UnlinkedChoosePerson] : T[KinnectStrings.AdminUsers.UnlinkedAndLocked]);
         }
         else
         {
@@ -160,7 +161,7 @@ else
     {
         if (row.PersonId is null)
         {
-            Toasts.Error("Link this account to a person before approving it.");
+            Toasts.Error(T[KinnectStrings.AdminUsers.LinkBeforeApproveToast]);
             return;
         }
 

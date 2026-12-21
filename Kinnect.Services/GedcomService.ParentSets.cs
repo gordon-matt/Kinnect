@@ -98,7 +98,7 @@ public partial class GedcomService
                 // birth parents already stored, is reported and left out. The same parents are an update, not a second set.
                 if (imported.Type == ParentageType.Birth && IsAnotherBirthSet(childId, imported, accepted, storedSets, storedMembers))
                 {
-                    context.Warn($"{who}: skipped the birth link to family {imported.Link.FamilyXref}. A person can only have one set of birth parents.");
+                    context.Warn(KinnectText.Format(KinnectServicesStrings.Gedcom.SkippedBirthLink, who, imported.Link.FamilyXref));
                     continue;
                 }
 
@@ -222,7 +222,7 @@ public partial class GedcomService
                     type = ParentageType.Foster;
                     break;
                 default:
-                    context.Warn($"{who}: skipped the link to family {link.FamilyXref} because the pedigree '{link.Pedigree.ToLowerInvariant()}' is not supported. Only birth, adopted and foster are.");
+                    context.Warn(KinnectText.Format(KinnectServicesStrings.Gedcom.UnsupportedPedigree, who, link.FamilyXref, link.Pedigree.ToLowerInvariant()));
                     return null;
             }
         }
@@ -230,7 +230,7 @@ public partial class GedcomService
         var family = dataset.Find<FamilyRecord>(link.FamilyXref);
         if (family is null)
         {
-            context.Warn($"{who}: skipped the link to family {link.FamilyXref} because that family is not in the file.");
+            context.Warn(KinnectText.Format(KinnectServicesStrings.Gedcom.FamilyMissing, who, link.FamilyXref));
             return null;
         }
 
@@ -264,7 +264,7 @@ public partial class GedcomService
 
         if (members.Count == 0)
         {
-            context.Warn($"{who}: skipped the link to family {link.FamilyXref} because it has no parents in the file.");
+            context.Warn(KinnectText.Format(KinnectServicesStrings.Gedcom.FamilyHasNoParents, who, link.FamilyXref));
             return null;
         }
 
@@ -282,7 +282,7 @@ public partial class GedcomService
         string? problem = validator.Check(childId, members.Select(member => member.PersonId).ToList(), date);
         if (problem is not null)
         {
-            context.Warn($"{who}: skipped the {ParentageTypes.Label(type).ToLowerInvariant()} link to family {link.FamilyXref}. {problem}");
+            context.Warn(KinnectText.Format(KinnectServicesStrings.Gedcom.SkippedParentLink, who, ParentageTypes.Label(type).ToLowerInvariant(), link.FamilyXref, problem));
             return null;
         }
 

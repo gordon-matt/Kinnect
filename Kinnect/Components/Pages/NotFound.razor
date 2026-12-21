@@ -1,5 +1,7 @@
 @page "/not-found"
 @layout MainLayout
 
-<PageTitle>Not found</PageTitle>
+@inject IStringLocalizer T
+
+<PageTitle>@T[KinnectStrings.NotFound.Title]</PageTitle>
 <NotFoundContent />

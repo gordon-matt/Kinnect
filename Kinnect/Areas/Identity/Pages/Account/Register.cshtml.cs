@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using Kinnect.Localization;
+using Localize;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -20,20 +22,20 @@ public class RegisterModel(
 
     public class InputModel
     {
-        [Required]
-        [EmailAddress]
-        [Display(Name = "Email")]
+        [LocalizedRequired(KinnectStrings.Identity.Required)]
+        [LocalizedEmailAddress(KinnectStrings.Identity.EmailInvalid)]
+        [LocalizedDisplayName(KinnectStrings.Common.Email)]
         public string Email { get; set; } = string.Empty;
 
-        [Required]
-        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [LocalizedRequired(KinnectStrings.Identity.Required)]
+        [LocalizedStringLength(100, KinnectStrings.Identity.PasswordLength, MinimumLength = 6)]
         [DataType(DataType.Password)]
-        [Display(Name = "Password")]
+        [LocalizedDisplayName(KinnectStrings.Identity.Password)]
         public string Password { get; set; } = string.Empty;
 
         [DataType(DataType.Password)]
-        [Display(Name = "Confirm password")]
-        [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+        [LocalizedDisplayName(KinnectStrings.Identity.ConfirmPassword)]
+        [LocalizedCompare("Password", KinnectStrings.Identity.PasswordMismatch)]
         public string ConfirmPassword { get; set; } = string.Empty;
     }
 

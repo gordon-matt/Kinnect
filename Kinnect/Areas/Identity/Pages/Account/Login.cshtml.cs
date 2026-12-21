@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using Kinnect.Localization;
+using Localize;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -17,15 +19,16 @@ public class LoginModel(
 
     public class InputModel
     {
-        [Required]
-        [Display(Name = "Email")]
+        [LocalizedRequired(KinnectStrings.Identity.Required)]
+        [LocalizedDisplayName(KinnectStrings.Common.Email)]
         public string Email { get; set; } = string.Empty;
 
-        [Required]
+        [LocalizedRequired(KinnectStrings.Identity.Required)]
         [DataType(DataType.Password)]
+        [LocalizedDisplayName(KinnectStrings.Identity.Password)]
         public string Password { get; set; } = string.Empty;
 
-        [Display(Name = "Remember me")]
+        [LocalizedDisplayName(KinnectStrings.Identity.RememberMe)]
         public bool RememberMe { get; set; }
     }
 
@@ -68,12 +71,12 @@ public class LoginModel(
 
             if (result.IsLockedOut)
             {
-                ModelState.AddModelError(string.Empty, "This account is locked. If you just registered, an administrator still needs to approve it.");
+                ModelState.AddModelError(string.Empty, KinnectText.Text(KinnectStrings.Identity.Locked));
                 return Page();
             }
         }
 
-        ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+        ModelState.AddModelError(string.Empty, KinnectText.Text(KinnectStrings.Identity.InvalidLogin));
         return Page();
     }
 }
